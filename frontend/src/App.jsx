@@ -5,6 +5,7 @@ import Dashboard from "./pages/Dashboard";
 import Chat from "./pages/Chat";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
+import EssayReview from "./pages/EssayReview";
 
 function App() {
   return (
@@ -15,6 +16,9 @@ function App() {
         <Route path="/chat" element={<Chat />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
+
+        {/* New Route */}
+        <Route path="/essay-review" element={<EssayReview />} />
       </Routes>
     </BrowserRouter>
   );

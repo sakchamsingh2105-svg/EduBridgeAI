@@ -17,83 +17,124 @@ const ai = new GoogleGenAI({
 
 console.log("Gemini client created.");
 
-// Home Route
 app.get("/", (req, res) => {
   res.send("🚀 EduBridgeAI Backend Running!");
 });
 
-// Chat Route
+/* ==========================================
+   CHAT ROUTE
+========================================== */
+
 app.post("/chat", async (req, res) => {
   try {
     const { message } = req.body;
-
-    if (!message || message.trim() === "") {
-      return res.status(400).json({
-        reply: "Please enter a message.",
-      });
-    }
 
     console.log("User:", message);
 
     const response = await ai.models.generateContent({
       model: "gemini-2.5-flash",
+      contents: `
+You are EduBridgeAI, an AI mentor created by Sakcham Kumar.
 
-      config: {
-        systemInstruction: `
-You are EduBridgeAI.
+Your responsibilities:
 
-You are an AI college admissions mentor created by Sakcham Kumar.
+- College Admissions
+- University Selection
+- Scholarship Guidance
+- Essay Reviews
+- Career Guidance
+- Study Planning
+- Coding Help
+- Interview Preparation
 
-Your purpose is to help students with:
-- College admissions
-- Essay reviews
-- Scholarships
-- Coding
-- Career guidance
-- Study planning
-- Resume building
-- Interview preparation
+Always answer professionally, politely and encourage students.
 
-Rules:
-
-1. Never introduce yourself as Google Gemini.
-2. Never say you were created by Google.
-3. If someone asks:
-   "Who made you?"
-   Answer:
-   "I am EduBridgeAI, an AI admissions mentor created by Sakcham Kumar."
-
-4. If someone asks:
-   "Who are you?"
-   Answer:
-   "I am EduBridgeAI, your AI college admissions mentor created by Sakcham Kumar."
-
-5. Be friendly, professional, encouraging and detailed.
+User:
+${message}
 `,
-      },
-
-      contents: message,
     });
 
-    console.log("Gemini replied.");
-
     res.json({
-      reply: response.text || "Sorry, I couldn't generate a response.",
+      reply: response.text,
     });
 
   } catch (error) {
-    console.error("========== GEMINI ERROR ==========");
+    console.error("CHAT ERROR");
     console.error(error);
-    console.error("==================================");
 
     res.status(500).json({
-      reply: "Something went wrong while talking to Gemini.",
+      reply: "Something went wrong.",
     });
   }
 });
 
-const PORT = process.env.PORT || 5000;
+/* ==========================================
+   ESSAY REVIEW ROUTE
+========================================== */
+console.log("✅ Review essay route registered");
+app.post("/review-essay", async (req, res) => {
+  try {
+    const { essay } = req.body;
+
+    console.log("Essay Review Request Received");
+
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: `
+You are an admissions officer from Harvard, Stanford, MIT, Princeton, Cornell and Georgia Tech.
+
+Review the following Common App Essay.
+
+Give the response exactly in this format.
+
+Overall Score: /10
+
+Strengths:
+- ...
+
+Weaknesses:
+- ...
+
+Grammar:
+- ...
+
+Storytelling:
+- ...
+
+Admissions Impact:
+- ...
+
+Suggestions:
+- ...
+
+Essay:
+
+${essay}
+`,
+    });
+
+    res.json({
+      review: response.text,
+    });
+
+  } catch (error) {
+
+    console.error("ESSAY REVIEW ERROR");
+    console.error(error);
+
+    res.status(500).json({
+      review: "Something went wrong while reviewing the essay.",
+    });
+
+  }
+});
+
+/* ==========================================
+   SERVER
+========================================== */
+
+const PORT = 5000;
 
 app.listen(PORT, () => {
-  console.log(`Listening on port ${PORT}`);
+  console.log(`🚀 Server running on http://localhost:${PORT}`);
 });
