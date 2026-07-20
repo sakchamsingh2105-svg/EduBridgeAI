@@ -1,16 +1,32 @@
-import { initializeApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider } from "firebase/auth";
+// frontend/src/firebase.js
 
+import { initializeApp } from "firebase/app";
+import {
+  getAuth,
+  GoogleAuthProvider,
+} from "firebase/auth";
+import {
+  getFirestore,
+} from "firebase/firestore";
+
+// Firebase Configuration
 const firebaseConfig = {
-  apiKey: "AIzaSyD3XEXZ4-BCAS5ptJE3R8VLfyLZODKiXPE",
-  authDomain: "edubridgeai-7984e.firebaseapp.com",
-  projectId: "edubridgeai-7984e",
-  storageBucket: "edubridgeai-7984e.firebasestorage.app",
-  messagingSenderId: "943982463537",
-  appId: "1:943982463537:web:0d3496682a79aec91c2310",
+  apiKey: "AIzaSyDxCdpL8kYwpyMz9dSEnlzsnwVGPxR-uP0",
+  authDomain: "edubridgeai-b3b3b.firebaseapp.com",
+  projectId: "edubridgeai-b3b3b",
+  storageBucket: "edubridgeai-b3b3b.firebasestorage.app",
+  messagingSenderId: "318450355421",
+  appId: "1:318450355421:web:7c46186e83ac96a6f31f34",
 };
 
-const app = initializeApp(firebaseConfig);
+// Initialize Firebase
+export const app = initializeApp(firebaseConfig);
 
+// Firebase Authentication
 export const auth = getAuth(app);
+
+// Google Authentication Provider
 export const provider = new GoogleAuthProvider();
+
+// Cloud Firestore Database
+export const db = getFirestore(app);

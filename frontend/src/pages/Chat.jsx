@@ -1,19 +1,67 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { auth } from "../firebase";
+import { getProfile } from "../services/profileService";
+import {
+  saveMessage,
+  getChatHistory,
+} from "../services/chatService";
 
 export default function Chat() {
   const [message, setMessage] = useState("");
+
+  const [profile, setProfile] = useState(null);
+
   const [messages, setMessages] = useState([
     {
       sender: "AI",
-      text: "Hello Sakcham! What would you like to learn today?",
+      text:
+        "Hello! 👋 I'm your AI Admission Mentor. I already know your academic profile and will personalize my advice automatically.",
     },
   ]);
+
+  useEffect(() => {
+    initializeChat();
+  }, []);
+
+  async function loadProfile() {
+    if (!auth.currentUser) return;
+
+    try {
+      const data = await getProfile(auth.currentUser.uid);
+      setProfile(data);
+      console.log("✅ Profile Loaded:", data);
+    } catch (error) {
+      console.error("Failed to load profile:", error);
+    }
+  }
+
+  async function initializeChat() {
+    await loadProfile();
+
+    if (!auth.currentUser) return;
+
+    try {
+      const history = await getChatHistory(auth.currentUser.uid);
+
+      if (history.length > 0) {
+        setMessages(
+          history.map((msg) => ({
+            sender: msg.sender,
+            text: msg.text,
+          }))
+        );
+      }
+    } catch (error) {
+      console.error("Failed to load chat history:", error);
+    }
+  }
 
   const sendMessage = async () => {
     if (!message.trim()) return;
 
     const userMessage = message;
 
+    // Show user's message immediately
     setMessages((prev) => [
       ...prev,
       {
@@ -22,9 +70,28 @@ export default function Chat() {
       },
     ]);
 
+    // Save user's message
+    if (auth.currentUser) {
+      await saveMessage(auth.currentUser.uid, {
+        sender: "You",
+        text: userMessage,
+      });
+    }
+
     setMessage("");
 
     try {
+      console.log("Sending request to backend...");
+
+      // Build conversation history INCLUDING the newest message
+      const history = [
+        ...messages,
+        {
+          sender: "You",
+          text: userMessage,
+        },
+      ].slice(-20);
+
       const response = await fetch("http://localhost:5000/chat", {
         method: "POST",
         headers: {
@@ -32,11 +99,25 @@ export default function Chat() {
         },
         body: JSON.stringify({
           message: userMessage,
+          profile,
+          history,
         }),
       });
 
-      const data = await response.json();
+      console.log("HTTP Status:", response.status);
 
+      const rawText = await response.text();
+
+      console.log("========== RAW BACKEND RESPONSE ==========");
+      console.log(rawText);
+      console.log("==========================================");
+
+      const data = JSON.parse(rawText);
+
+      console.log("Parsed JSON:");
+      console.log(data);
+
+      // Show AI reply
       setMessages((prev) => [
         ...prev,
         {
@@ -44,7 +125,16 @@ export default function Chat() {
           text: data.reply,
         },
       ]);
+
+      // Save AI reply
+      if (auth.currentUser) {
+        await saveMessage(auth.currentUser.uid, {
+          sender: "AI",
+          text: data.reply,
+        });
+      }
     } catch (error) {
+      console.error("❌ FRONTEND ERROR");
       console.error(error);
 
       setMessages((prev) => [
@@ -59,30 +149,64 @@ export default function Chat() {
 
   return (
     <div className="min-h-screen bg-slate-900 text-white p-6 flex flex-col">
-      <h1 className="text-4xl font-bold mb-6">
+
+      <h1 className="text-4xl font-bold mb-2">
         AI Teacher 🤖
       </h1>
 
+      {profile && (
+        <div className="mb-6 bg-slate-800 rounded-xl p-4">
+
+          <h2 className="text-lg font-semibold">
+            Student Profile Loaded
+          </h2>
+
+          <p className="text-gray-300 mt-2">
+            <strong>Name:</strong> {profile.fullName}
+          </p>
+
+          <p className="text-gray-300">
+            <strong>Major:</strong> {profile.major}
+          </p>
+
+          <p className="text-gray-300">
+            <strong>Dream University:</strong> {profile.dreamUniversity}
+          </p>
+
+          <p className="text-gray-300">
+            <strong>Current Class:</strong> {profile.currentClass}
+          </p>
+
+        </div>
+      )}
+
       <div className="flex-1 bg-slate-800 rounded-xl p-4 overflow-y-auto">
+
         {messages.map((msg, index) => (
           <div
             key={index}
             className={`mb-3 ${
-              msg.sender === "You" ? "text-right" : "text-left"
+              msg.sender === "You"
+                ? "text-right"
+                : "text-left"
             }`}
           >
             <span
               className={`inline-block px-4 py-2 rounded-lg ${
-                msg.sender === "You" ? "bg-blue-600" : "bg-slate-700"
+                msg.sender === "You"
+                  ? "bg-blue-600"
+                  : "bg-slate-700"
               }`}
             >
               {msg.text}
             </span>
           </div>
         ))}
+
       </div>
 
       <div className="flex mt-4 gap-2">
+
         <input
           type="text"
           placeholder="Ask your AI Teacher..."
@@ -93,7 +217,7 @@ export default function Chat() {
               sendMessage();
             }
           }}
-          className="flex-1 p-3 rounded-lg border border-gray-300 text-black bg-white"
+          className="flex-1 p-3 rounded-lg border border-gray-300 bg-white text-black"
         />
 
         <button
@@ -102,8 +226,9 @@ export default function Chat() {
         >
           Send
         </button>
+
       </div>
+
     </div>
   );
 }
-
