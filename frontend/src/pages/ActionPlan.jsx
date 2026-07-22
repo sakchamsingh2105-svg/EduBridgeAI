@@ -2,6 +2,7 @@ import { useState } from "react";
 import axios from "axios";
 import { auth } from "../firebase";
 import { saveActionPlan } from "../services/actionPlanService";
+import API_BASE_URL from "../config";
 
 export default function ActionPlan() {
   const [formData, setFormData] = useState({
@@ -32,9 +33,9 @@ export default function ActionPlan() {
       setPlan(null);
 
       const response = await axios.post(
-        "http://localhost:5000/action-plan",
-        formData
-      );
+  `${API_BASE_URL}/action-plan`,
+  formData
+);
 
       setPlan(response.data);
     } catch (err) {

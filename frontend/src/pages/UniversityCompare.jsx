@@ -4,6 +4,7 @@ import axios from "axios";
 import { auth } from "../firebase";
 import { getProfile } from "../services/profileService";
 import { saveUniversityComparison } from "../services/universityComparisonService";
+import API_BASE_URL from "../config";
 
 const universities = [
   "MIT",
@@ -46,7 +47,7 @@ export default function UniversityCompare() {
       setLoading(true);
 
       const response = await axios.post(
-        "http://localhost:5000/university-comparison",
+        `${API_BASE_URL}/university-compare`,
         {
           university1: left,
           university2: right,

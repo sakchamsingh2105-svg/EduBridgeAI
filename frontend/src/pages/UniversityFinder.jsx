@@ -1,5 +1,6 @@
 import { useState } from "react";
 import axios from "axios";
+import API_BASE_URL from "../config";
 
 export default function UniversityFinder() {
   const [form, setForm] = useState({
@@ -27,7 +28,7 @@ export default function UniversityFinder() {
       setLoading(true);
 
       const response = await axios.post(
-        "http://localhost:5000/universities",
+        `${API_BASE_URL}/university-finder`,
         form
       );
 

@@ -2,6 +2,7 @@ import { useState } from "react";
 import axios from "axios";
 import { auth, db } from "../firebase";
 import { saveEssayReview } from "../services/essayService";
+import API_BASE_URL from "../config";
 
 function ReviewCard({ title, content }) {
   return (
@@ -43,7 +44,7 @@ export default function EssayReviewer() {
       setReview(null);
 
       const response = await axios.post(
-        "http://localhost:5000/review-essay",
+        `${API_BASE_URL}/review-essay`,
         {
           essay,
         }

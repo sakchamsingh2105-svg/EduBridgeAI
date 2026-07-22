@@ -1,6 +1,7 @@
 import { useState } from "react";
 import axios from "axios";
 import { saveUniversity } from "../services/universityService";
+import API_BASE_URL from "../config";
 
 export default function CollegeMatcher() {
   const [formData, setFormData] = useState({
@@ -33,7 +34,7 @@ export default function CollegeMatcher() {
       setUniversities([]);
 
       const response = await axios.post(
-        "http://localhost:5000/college-match",
+        `${API_BASE_URL}/CollegeMatcher`,
         formData
       );
 

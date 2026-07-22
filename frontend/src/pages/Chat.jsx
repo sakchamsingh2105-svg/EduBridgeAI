@@ -5,6 +5,7 @@ import {
   saveMessage,
   getChatHistory,
 } from "../services/chatService";
+import API_BASE_URL from "../config";
 
 export default function Chat() {
   const [message, setMessage] = useState("");
@@ -92,7 +93,7 @@ export default function Chat() {
         },
       ].slice(-20);
 
-      const response = await fetch("http://localhost:5000/chat", {
+      const response = await fetch(`${API_BASE_URL}/chat`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -7,6 +7,7 @@ import {
   addDoc,
   serverTimestamp,
 } from "firebase/firestore";
+import API_BASE_URL from "../config";
 
 const interviewTypes = [
   "Harvard",
@@ -46,7 +47,7 @@ export default function InterviewCoach() {
       setLoading(true);
 
       const response = await axios.post(
-        "http://localhost:5000/interview-coach",
+        `${API_BASE_URL}/interview-coach`,
         {
           university,
           question,

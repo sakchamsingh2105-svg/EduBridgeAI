@@ -9,6 +9,7 @@ import AIResultCard from "../components/AIResultCard";
 import AILoader from "../components/AILoader";
 
 import { exportPDF } from "../utils/exportPDF";
+import API_BASE_URL from "../config";
 
 export default function CollegeRecommendation() {
   const [profile, setProfile] = useState(null);
@@ -65,7 +66,7 @@ export default function CollegeRecommendation() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/college-recommendation",
+        `${API_BASE_URL}/CollegeRecommendation`,
         {
           method: "POST",
           headers: {

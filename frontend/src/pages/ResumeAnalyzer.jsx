@@ -11,6 +11,7 @@ import {
 } from "firebase/firestore";
 
 import { exportPDF } from "../utils/exportPDF";
+import API_BASE_URL from "../config";
 
 export default function ResumeAnalyzer() {
   const [file, setFile] = useState(null);
@@ -30,7 +31,7 @@ export default function ResumeAnalyzer() {
       setLoading(true);
 
       const response = await axios.post(
-        "http://localhost:5000/resume-review",
+        `${API_BASE_URL}/resume-analyzer`,
         formData,
         {
           headers: {

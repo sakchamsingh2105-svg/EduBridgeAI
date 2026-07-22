@@ -3,6 +3,7 @@ import axios from "axios";
 
 import { auth } from "../firebase";
 import { getProfile } from "../services/profileService";
+import API_BASE_URL from "../config";
 
 export default function ScholarshipFinder() {
 
@@ -70,7 +71,7 @@ export default function ScholarshipFinder() {
       setLoading(true);
 
       const response = await axios.post(
-        "http://localhost:5000/scholarships",
+        `${API_BASE_URL}/scholarship-finder`,
         formData
       );
 

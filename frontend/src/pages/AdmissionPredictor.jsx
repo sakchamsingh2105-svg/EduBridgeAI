@@ -11,6 +11,7 @@ import { getProfile } from "../services/profileService";
 import { getApplications } from "../services/applicationService";
 import { getEssayHistory } from "../services/essayService";
 import { getAnalytics } from "../services/admissionAnalyticsService";
+import API_BASE_URL from "../config";
 
 export default function AdmissionPredictor() {
 
@@ -79,7 +80,7 @@ export default function AdmissionPredictor() {
     try {
 
       const response = await fetch(
-        "http://localhost:5000/admission-predictor",
+        `${API_BASE_URL}/AdmissionPredictor`,
         {
           method: "POST",
 
