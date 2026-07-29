@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { auth, db } from "../firebase";
 
 import {
@@ -13,17 +13,24 @@ import {
 
 import { onAuthStateChanged } from "firebase/auth";
 
+import toast from "react-hot-toast";
+
+import LoadingSpinner from "../components/ui/LoadingSpinner";
+import Button from "../components/ui/Button";
+
 export default function ResumeHistory() {
   const [resumes, setResumes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState(null);
+
+  const [search, setSearch] = useState("");
+  const [sortBy, setSortBy] = useState("latest");
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       if (user) {
         fetchResumes(user);
       } else {
-        console.log("No user logged in");
         setLoading(false);
       }
     });
@@ -31,7 +38,7 @@ export default function ResumeHistory() {
     return () => unsubscribe();
   }, []);
 
-  const fetchResumes = async (user) => {
+  async function fetchResumes(user) {
     try {
       const q = query(
         collection(db, "users", user.uid, "resumes"),
@@ -47,25 +54,26 @@ export default function ResumeHistory() {
 
       setResumes(data);
     } catch (error) {
-      console.error("Firestore Error:", error);
+      console.error(error);
+      toast.error("Failed to load resume history.");
     } finally {
       setLoading(false);
     }
-  };
+  }
 
-  const deleteResume = async (resumeId) => {
+  async function deleteResume(resumeId) {
     const user = auth.currentUser;
 
     if (!user) {
-      alert("You must be logged in.");
+      toast.error("Please login first.");
       return;
     }
 
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this resume analysis?"
-    );
-
-    if (!confirmed) {
+    if (
+      !window.confirm(
+        "Delete this resume analysis?"
+      )
+    ) {
       return;
     }
 
@@ -76,102 +84,332 @@ export default function ResumeHistory() {
         doc(db, "users", user.uid, "resumes", resumeId)
       );
 
-      setResumes((currentResumes) =>
-        currentResumes.filter(
-          (resume) => resume.id !== resumeId
-        )
+      setResumes((prev) =>
+        prev.filter((r) => r.id !== resumeId)
       );
 
-      console.log("✅ Resume analysis deleted successfully");
+      toast.success("Resume deleted.");
     } catch (error) {
-      console.error("Delete Error:", error);
-      alert("Failed to delete resume analysis.");
+      console.error(error);
+      toast.error("Delete failed.");
     } finally {
       setDeletingId(null);
     }
-  };
+  }
 
-  const formatDate = (timestamp) => {
-    if (!timestamp) {
-      return "Date unavailable";
-    }
+  function formatDate(timestamp) {
+    if (!timestamp) return "Unknown";
 
     try {
-      return timestamp.toDate().toLocaleString();
+      return timestamp
+        .toDate()
+        .toLocaleString();
     } catch {
-      return "Date unavailable";
+      return "Unknown";
     }
-  };
+  }
+
+  const filteredResumes = useMemo(() => {
+    let list = [...resumes];
+
+    if (search.trim()) {
+      list = list.filter((resume) =>
+        (resume.fileName || "")
+          .toLowerCase()
+          .includes(search.toLowerCase())
+      );
+    }
+
+    switch (sortBy) {
+      case "ats":
+        list.sort(
+          (a, b) =>
+            (b.atsScore || 0) -
+            (a.atsScore || 0)
+        );
+        break;
+
+      case "score":
+        list.sort(
+          (a, b) =>
+            (b.resumeScore || 0) -
+            (a.resumeScore || 0)
+        );
+        break;
+
+      default:
+        break;
+    }
+
+    return list;
+  }, [resumes, search, sortBy]);
 
   if (loading) {
     return (
-      <div className="min-h-screen flex justify-center items-center text-2xl">
-        Loading...
+      <div className="min-h-screen flex justify-center items-center bg-slate-100 dark:bg-slate-950">
+        <LoadingSpinner />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 p-10">
-      <h1 className="text-4xl font-bold text-blue-700 mb-8">
-        📂 Resume History
-      </h1>
+    <div className="min-h-screen bg-slate-100 dark:bg-slate-950 transition-colors duration-300 p-8">
 
-      {resumes.length === 0 ? (
-        <p>No resumes analyzed yet.</p>
-      ) : (
-        resumes.map((resume) => (
-          <div
-            key={resume.id}
-            className="bg-white rounded-xl shadow p-6 mb-6"
-          >
-            <h2 className="text-2xl font-bold">
-              {resume.fileName}
+      <div className="max-w-7xl mx-auto">
+
+        <div className="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-3xl text-white p-10 shadow-xl mb-8">
+
+          <h1 className="text-5xl font-bold">
+            📂 Resume History
+          </h1>
+
+          <p className="mt-4 text-blue-100 text-lg">
+            View every resume analysis generated by EduBridgeAI.
+          </p>
+
+        </div>
+
+        <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-xl p-6 mb-8">
+
+          <div className="grid md:grid-cols-2 gap-4">
+
+            <input
+              type="text"
+              placeholder="Search resume..."
+              value={search}
+              onChange={(e) =>
+                setSearch(e.target.value)
+              }
+              className="
+                w-full
+                rounded-xl
+                border
+                border-slate-300
+                dark:border-slate-700
+                bg-white
+                dark:bg-slate-800
+                text-slate-900
+                dark:text-white
+                px-4
+                py-3
+                outline-none
+                focus:ring-2
+                focus:ring-blue-500
+              "
+            />
+
+            <select
+              value={sortBy}
+              onChange={(e) =>
+                setSortBy(e.target.value)
+              }
+              className="
+                rounded-xl
+                border
+                border-slate-300
+                dark:border-slate-700
+                bg-white
+                dark:bg-slate-800
+                text-slate-900
+                dark:text-white
+                px-4
+                py-3
+              "
+            >
+              <option value="latest">
+                Latest
+              </option>
+
+              <option value="ats">
+                Highest ATS Score
+              </option>
+
+              <option value="score">
+                Highest Resume Score
+              </option>
+
+            </select>
+
+          </div>
+
+        </div>
+                {filteredResumes.length === 0 ? (
+
+          <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-xl p-16 text-center">
+
+            <div className="text-7xl mb-6">
+              📂
+            </div>
+
+            <h2 className="text-3xl font-bold text-slate-900 dark:text-white">
+              No Resume Analyses Found
             </h2>
 
-            <p className="text-gray-500 mt-2">
-              🕒 Analyzed: {formatDate(resume.createdAt)}
+            <p className="mt-4 text-slate-600 dark:text-slate-400 text-lg">
+              Analyze your first resume to see it appear here.
             </p>
 
-            <p className="mt-4">
-              ATS Score:
-              <span className="font-bold text-green-600 ml-2">
-                {resume.atsScore}
-              </span>
-            </p>
+            <Link
+              to="/resume"
+              className="
+                inline-block
+                mt-8
+                bg-blue-600
+                hover:bg-blue-700
+                text-white
+                px-8
+                py-4
+                rounded-xl
+                font-semibold
+                transition
+              "
+            >
+              📄 Analyze Resume
+            </Link>
 
-            <p>
-              Resume Score:
-              <span className="font-bold text-blue-600 ml-2">
-                {resume.resumeScore}/10
-              </span>
-            </p>
-
-            <p className="mt-3">
-              {resume.summary}
-            </p>
-
-            <div className="mt-5 flex flex-wrap gap-3">
-              <Link
-                to={`/resume/${resume.id}`}
-                className="inline-block bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg"
-              >
-                View Full Analysis
-              </Link>
-
-              <button
-                onClick={() => deleteResume(resume.id)}
-                disabled={deletingId === resume.id}
-                className="bg-red-600 hover:bg-red-700 disabled:bg-red-300 text-white px-5 py-2 rounded-lg"
-              >
-                {deletingId === resume.id
-                  ? "Deleting..."
-                  : "Delete"}
-              </button>
-            </div>
           </div>
-        ))
-      )}
+
+        ) : (
+
+          <div className="grid gap-8">
+
+            {filteredResumes.map((resume) => (
+
+              <div
+                key={resume.id}
+                className="
+                  bg-white
+                  dark:bg-slate-900
+                  rounded-3xl
+                  shadow-xl
+                  border
+                  border-slate-200
+                  dark:border-slate-700
+                  p-8
+                  hover:shadow-2xl
+                  transition
+                "
+              >
+
+                <div className="flex flex-col lg:flex-row justify-between lg:items-start gap-6">
+
+                  <div>
+
+                    <h2 className="text-3xl font-bold text-blue-600 dark:text-blue-400">
+
+                      {resume.fileName}
+
+                    </h2>
+
+                    <p className="mt-3 text-slate-500 dark:text-slate-400">
+
+                      🕒 {formatDate(resume.createdAt)}
+
+                    </p>
+
+                  </div>
+
+                  <div className="flex gap-3">
+
+                    <Link
+                      to={`/resume/${resume.id}`}
+                    >
+
+                      <Button>
+                        View Analysis
+                      </Button>
+
+                    </Link>
+
+                    <Button
+                      variant="danger"
+                      onClick={() =>
+                        deleteResume(resume.id)
+                      }
+                      loading={
+                        deletingId === resume.id
+                      }
+                    >
+                      Delete
+                    </Button>
+
+                  </div>
+
+                </div>
+
+                <div className="grid md:grid-cols-3 gap-5 mt-8">
+
+                  <div className="bg-blue-50 dark:bg-slate-800 rounded-2xl p-6">
+
+                    <p className="text-slate-500 dark:text-slate-400">
+                      ATS Score
+                    </p>
+
+                    <h3 className="text-3xl font-bold text-blue-700 dark:text-blue-400 mt-2">
+                      {resume.atsScore ?? "--"}
+                    </h3>
+
+                  </div>
+
+                  <div className="bg-green-50 dark:bg-slate-800 rounded-2xl p-6">
+
+                    <p className="text-slate-500 dark:text-slate-400">
+                      Resume Score
+                    </p>
+
+                    <h3 className="text-3xl font-bold text-green-700 dark:text-green-400 mt-2">
+                      {resume.resumeScore ?? "--"}/10
+                    </h3>
+
+                  </div>
+
+                  <div className="bg-purple-50 dark:bg-slate-800 rounded-2xl p-6">
+
+                    <p className="text-slate-500 dark:text-slate-400">
+                      Verdict
+                    </p>
+
+                    <h3 className="text-xl font-bold text-purple-700 dark:text-purple-400 mt-2">
+
+                      {resume.verdict
+                        ? "Completed"
+                        : "Available"}
+
+                    </h3>
+
+                  </div>
+
+                </div>
+
+                <div className="mt-8 border-t border-slate-200 dark:border-slate-700 pt-6">
+
+                  <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3">
+
+                    📝 Summary
+
+                  </h3>
+
+                  <p className="leading-8 text-slate-700 dark:text-slate-300">
+
+                    {resume.summary ||
+                      "No summary available."}
+
+                  </p>
+
+                </div>
+
+              </div>
+
+            ))}
+
+          </div>
+
+        )}
+
+      </div>
+
     </div>
+
   );
+
 }

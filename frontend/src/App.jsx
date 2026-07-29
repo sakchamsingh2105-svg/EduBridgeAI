@@ -4,6 +4,9 @@ import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Dashboard from "./pages/Dashboard";
+import Settings from "./pages/Settings";
+import Notifications from "./pages/Notifications";
+import NotFound from "./pages/NotFound";
 
 import Chat from "./pages/Chat";
 
@@ -62,6 +65,26 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+        {/* ================= Settings ================= */}
+
+<Route
+  path="/settings"
+  element={
+    <ProtectedRoute>
+      <Settings />
+    </ProtectedRoute>
+  }
+/>
+
+<Route
+  path="/notifications"
+  element={
+    <ProtectedRoute>
+      <Notifications />
+    </ProtectedRoute>
+  }
+/>
+<Route path="*" element={<NotFound />} />
 
         {/* ================= AI Teacher ================= */}
 
@@ -223,13 +246,9 @@ export default function App() {
         {/* ================= Profile ================= */}
 
         <Route
-          path="/profile"
-          element={
-            <ProtectedRoute>
-              <Profile />
-            </ProtectedRoute>
-          }
-        />
+  path="/profile"
+  element={<Profile />}
+/>
 
         <Route
           path="/saved-universities"

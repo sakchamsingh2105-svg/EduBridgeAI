@@ -1,200 +1,122 @@
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
+
+import Sidebar from "../components/Sidebar";
+
 import { auth } from "../firebase";
-import {
-  saveProfile,
-  getProfile,
-} from "../services/profileService";
+import { getProfile, saveProfile } from "../services/profileService";
+
+import ProfileHeader from "../components/profile/ProfileHeader";
+import ProfileCompletion from "../components/profile/ProfileCompletion";
+import PersonalInformation from "../components/profile/PersonalInformation";
+import AcademicInformation from "../components/profile/AcademicInformation";
+import TestScores from "../components/profile/TestScores";
+import DreamUniversities from "../components/profile/DreamUniversities";
+import ActivitiesSection from "../components/profile/ActivitiesSection";
+import SaveProfileButton from "../components/profile/SaveProfileButton";
 
 export default function Profile() {
+  const [loading, setLoading] = useState(false);
 
-  const [loading, setLoading] = useState(true);
-
-  const [saving, setSaving] = useState(false);
-
-  const [profile, setProfile] = useState({
-    fullName: "",
-    currentClass: "",
-    school: "",
-    country: "",
-    major: "",
-    percentage: "",
-    sat: "",
-    dreamUniversity: "",
-    extracurriculars: "",
-  });
+  const [profile, setProfile] = useState({});
 
   useEffect(() => {
     loadProfile();
   }, []);
 
   async function loadProfile() {
-
-    if (!auth.currentUser) return;
-
-    const data = await getProfile(
-      auth.currentUser.uid
-    );
-
-    if (data) {
-      setProfile(data);
-    }
-
-    setLoading(false);
-
-  }
-
-  function handleChange(e) {
-
-    setProfile({
-      ...profile,
-      [e.target.name]: e.target.value,
-    });
-
-  }
-
-  async function handleSave(e) {
-
-    e.preventDefault();
-
     if (!auth.currentUser) return;
 
     try {
+      const data = await getProfile(auth.currentUser.uid);
 
-      setSaving(true);
-
-      await saveProfile(
-        auth.currentUser.uid,
-        profile
-      );
-
-      alert("✅ Profile saved successfully.");
-
+      if (data) {
+        setProfile(data);
+      }
     } catch (err) {
-
       console.error(err);
-
-      alert("Failed to save profile.");
-
-    } finally {
-
-      setSaving(false);
-
+      toast.error("Unable to load profile.");
     }
-
   }
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex justify-center items-center text-2xl">
-        Loading...
-      </div>
-    );
+  function handleChange(field, value) {
+    setProfile((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  }
+
+  async function handleSave() {
+    if (!auth.currentUser) return;
+
+    setLoading(true);
+
+    try {
+      await saveProfile(auth.currentUser.uid, profile);
+
+      toast.success("Profile saved successfully!");
+    } catch (err) {
+      console.error(err);
+
+      toast.error("Failed to save profile.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
+    <>
+      <Sidebar />
 
-    <div className="min-h-screen bg-gray-100 p-8">
+      <div className="ml-72 min-h-screen bg-slate-100 dark:bg-slate-950 transition-colors duration-300">
 
-      <div className="max-w-5xl mx-auto bg-white shadow-xl rounded-2xl p-8">
+        <div className="max-w-7xl mx-auto p-10">
 
-        <h1 className="text-4xl font-bold text-blue-700 mb-8">
+          <ProfileHeader />
 
-          👤 Student Profile
+          <ProfileCompletion profile={profile} />
 
-        </h1>
+          <div className="grid xl:grid-cols-2 gap-8">
 
-        <form
-          onSubmit={handleSave}
-          className="grid md:grid-cols-2 gap-6"
-        >
+            <PersonalInformation
+              profile={profile}
+              handleChange={handleChange}
+            />
 
-          <input
-            name="fullName"
-            placeholder="Full Name"
-            value={profile.fullName}
-            onChange={handleChange}
-            className="border rounded-lg p-3"
+            <AcademicInformation
+              profile={profile}
+              handleChange={handleChange}
+            />
+
+            <TestScores
+              profile={profile}
+              handleChange={handleChange}
+            />
+
+            <DreamUniversities
+              profile={profile}
+              handleChange={handleChange}
+            />
+
+          </div>
+
+          <div className="mt-8">
+
+            <ActivitiesSection
+              profile={profile}
+              handleChange={handleChange}
+            />
+
+          </div>
+
+          <SaveProfileButton
+            loading={loading}
+            onSave={handleSave}
           />
 
-          <input
-            name="currentClass"
-            placeholder="Current Class"
-            value={profile.currentClass}
-            onChange={handleChange}
-            className="border rounded-lg p-3"
-          />
-
-          <input
-            name="school"
-            placeholder="School"
-            value={profile.school}
-            onChange={handleChange}
-            className="border rounded-lg p-3"
-          />
-
-          <input
-            name="country"
-            placeholder="Country"
-            value={profile.country}
-            onChange={handleChange}
-            className="border rounded-lg p-3"
-          />
-
-          <input
-            name="major"
-            placeholder="Intended Major"
-            value={profile.major}
-            onChange={handleChange}
-            className="border rounded-lg p-3"
-          />
-
-          <input
-            name="percentage"
-            placeholder="Percentage / GPA"
-            value={profile.percentage}
-            onChange={handleChange}
-            className="border rounded-lg p-3"
-          />
-
-          <input
-            name="sat"
-            placeholder="SAT Score"
-            value={profile.sat}
-            onChange={handleChange}
-            className="border rounded-lg p-3"
-          />
-
-          <input
-            name="dreamUniversity"
-            placeholder="Dream University"
-            value={profile.dreamUniversity}
-            onChange={handleChange}
-            className="border rounded-lg p-3"
-          />
-
-          <textarea
-            name="extracurriculars"
-            placeholder="Extracurricular Activities"
-            value={profile.extracurriculars}
-            onChange={handleChange}
-            rows="5"
-            className="border rounded-lg p-3 md:col-span-2"
-          />
-
-          <button
-            type="submit"
-            disabled={saving}
-            className="bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-bold md:col-span-2"
-          >
-            {saving ? "Saving..." : "💾 Save Profile"}
-          </button>
-
-        </form>
+        </div>
 
       </div>
-
-    </div>
-
+    </>
   );
-
 }

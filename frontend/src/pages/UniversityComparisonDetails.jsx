@@ -34,8 +34,8 @@ export default function UniversityComparisonDetails() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <h1 className="text-3xl font-bold">
+      <div className="min-h-screen bg-slate-100 dark:bg-slate-950 flex items-center justify-center transition-colors">
+        <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
           Loading...
         </h1>
       </div>
@@ -44,7 +44,7 @@ export default function UniversityComparisonDetails() {
 
   if (!comparison) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen bg-slate-100 dark:bg-slate-950 flex items-center justify-center transition-colors">
         <h1 className="text-3xl font-bold text-red-600">
           Comparison Not Found
         </h1>
@@ -54,16 +54,16 @@ export default function UniversityComparisonDetails() {
 
   function renderRow(title, field) {
     return (
-      <tr className="border-b">
-        <td className="p-4 font-semibold">
+      <tr className="border-b border-slate-200 dark:border-slate-700">
+        <td className="p-4 font-semibold text-slate-900 dark:text-white">
           {title}
         </td>
 
-        <td className="p-4">
+        <td className="p-4 text-slate-700 dark:text-slate-300">
           {comparison.comparison[field][comparison.university1]}
         </td>
 
-        <td className="p-4">
+        <td className="p-4 text-slate-700 dark:text-slate-300">
           {comparison.comparison[field][comparison.university2]}
         </td>
       </tr>
@@ -71,7 +71,7 @@ export default function UniversityComparisonDetails() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-100 p-8">
+    <div className="min-h-screen bg-slate-100 dark:bg-slate-950 transition-colors p-8">
 
       <div className="max-w-7xl mx-auto">
 
@@ -79,72 +79,49 @@ export default function UniversityComparisonDetails() {
           🏛 AI University Comparison
         </h1>
 
-        <p className="text-gray-600 mt-3 mb-10">
+        <p className="text-slate-600 dark:text-slate-300 mt-3 mb-10">
           Saved University Comparison
         </p>
 
         <div className="mt-10 grid lg:grid-cols-3 gap-8">
 
-          <div className="lg:col-span-2 bg-white rounded-3xl shadow-xl p-8 overflow-x-auto">
+          <div className="lg:col-span-2 bg-white dark:bg-slate-900 rounded-3xl shadow-xl p-8 transition-colors overflow-x-auto">
 
-            <h2 className="text-3xl font-bold mb-8">
+            <h2 className="text-3xl font-bold mb-8 text-slate-900 dark:text-white">
               📊 University Comparison
             </h2>
 
             <table className="w-full">
 
               <thead>
-                <tr className="border-b">
-                  <th className="p-4 text-left">
+
+                <tr className="border-b border-slate-200 dark:border-slate-700">
+
+                  <th className="p-4 text-left text-slate-900 dark:text-white">
                     Metric
                   </th>
 
-                  <th className="p-4 text-left text-blue-700">
+                  <th className="p-4 text-left text-blue-600">
                     {comparison.university1}
                   </th>
 
-                  <th className="p-4 text-left text-purple-700">
+                  <th className="p-4 text-left text-purple-600">
                     {comparison.university2}
                   </th>
+
                 </tr>
+
               </thead>
 
               <tbody>
 
-                {renderRow(
-                  "Acceptance Rate",
-                  "acceptanceRate"
-                )}
-
-                {renderRow(
-                  "SAT Range",
-                  "satRange"
-                )}
-
-                {renderRow(
-                  "Tuition",
-                  "tuition"
-                )}
-
-                {renderRow(
-                  "Computer Science",
-                  "computerScience"
-                )}
-
-                {renderRow(
-                  "Research",
-                  "research"
-                )}
-
-                {renderRow(
-                  "Entrepreneurship",
-                  "entrepreneurship"
-                )}
-
-                {renderRow(
-                  "Campus Culture",
-                  "campusCulture"
-                )}
+                {renderRow("Acceptance Rate", "acceptanceRate")}
+                {renderRow("SAT Range", "satRange")}
+                {renderRow("Tuition", "tuition")}
+                {renderRow("Computer Science", "computerScience")}
+                {renderRow("Research", "research")}
+                {renderRow("Entrepreneurship", "entrepreneurship")}
+                {renderRow("Campus Culture", "campusCulture")}
 
               </tbody>
 
@@ -154,19 +131,19 @@ export default function UniversityComparisonDetails() {
 
           <div className="space-y-6">
 
-            <div className="bg-white rounded-3xl shadow-xl p-8">
+            <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-xl p-8 transition-colors">
 
-              <h2 className="text-2xl font-bold mb-6">
+              <h2 className="text-2xl font-bold mb-6 text-slate-900 dark:text-white">
                 🎯 AI Fit Scores
               </h2>
 
               <div className="mb-8">
 
-                <h3 className="font-semibold text-lg">
+                <h3 className="font-semibold text-lg text-slate-900 dark:text-white">
                   {comparison.university1}
                 </h3>
 
-                <div className="w-full bg-gray-200 rounded-full h-5 mt-3">
+                <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-5 mt-3">
 
                   <div
                     className="bg-blue-600 h-5 rounded-full"
@@ -177,7 +154,7 @@ export default function UniversityComparisonDetails() {
 
                 </div>
 
-                <p className="mt-2 font-bold">
+                <p className="mt-2 font-bold text-slate-900 dark:text-white">
                   {comparison.fitScore[comparison.university1]}/100
                 </p>
 
@@ -185,11 +162,11 @@ export default function UniversityComparisonDetails() {
 
               <div>
 
-                <h3 className="font-semibold text-lg">
+                <h3 className="font-semibold text-lg text-slate-900 dark:text-white">
                   {comparison.university2}
                 </h3>
 
-                <div className="w-full bg-gray-200 rounded-full h-5 mt-3">
+                <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-5 mt-3">
 
                   <div
                     className="bg-purple-600 h-5 rounded-full"
@@ -200,7 +177,7 @@ export default function UniversityComparisonDetails() {
 
                 </div>
 
-                <p className="mt-2 font-bold">
+                <p className="mt-2 font-bold text-slate-900 dark:text-white">
                   {comparison.fitScore[comparison.university2]}/100
                 </p>
 
@@ -208,13 +185,13 @@ export default function UniversityComparisonDetails() {
 
             </div>
 
-            <div className="bg-green-50 rounded-3xl shadow-xl border border-green-300 p-8">
+            <div className="bg-green-50 dark:bg-green-900/20 border border-green-300 dark:border-green-700 rounded-3xl shadow-xl p-8 transition-colors">
 
               <h2 className="text-2xl font-bold text-green-700">
                 🏆 Winner
               </h2>
 
-              <h1 className="text-4xl font-bold mt-6">
+              <h1 className="text-4xl font-bold mt-6 text-slate-900 dark:text-white">
                 {comparison.winner}
               </h1>
 
@@ -225,7 +202,9 @@ export default function UniversityComparisonDetails() {
         </div>
                 <div className="grid lg:grid-cols-2 gap-8 mt-10">
 
-          <div className="bg-white rounded-3xl shadow-xl p-8">
+          {/* Pros */}
+
+          <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-xl p-8 transition-colors">
 
             <h2 className="text-3xl font-bold text-green-700 mb-6">
               ✅ Pros
@@ -235,11 +214,11 @@ export default function UniversityComparisonDetails() {
 
               <div>
 
-                <h3 className="text-xl font-bold mb-4">
+                <h3 className="text-xl font-bold mb-4 text-slate-900 dark:text-white">
                   {comparison.university1}
                 </h3>
 
-                <ul className="space-y-3">
+                <ul className="space-y-3 text-slate-700 dark:text-slate-300">
 
                   {comparison.pros[comparison.university1].map(
                     (item, index) => (
@@ -255,11 +234,11 @@ export default function UniversityComparisonDetails() {
 
               <div>
 
-                <h3 className="text-xl font-bold mb-4">
+                <h3 className="text-xl font-bold mb-4 text-slate-900 dark:text-white">
                   {comparison.university2}
                 </h3>
 
-                <ul className="space-y-3">
+                <ul className="space-y-3 text-slate-700 dark:text-slate-300">
 
                   {comparison.pros[comparison.university2].map(
                     (item, index) => (
@@ -277,7 +256,9 @@ export default function UniversityComparisonDetails() {
 
           </div>
 
-          <div className="bg-white rounded-3xl shadow-xl p-8">
+          {/* Cons */}
+
+          <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-xl p-8 transition-colors">
 
             <h2 className="text-3xl font-bold text-red-600 mb-6">
               ❌ Cons
@@ -287,11 +268,11 @@ export default function UniversityComparisonDetails() {
 
               <div>
 
-                <h3 className="text-xl font-bold mb-4">
+                <h3 className="text-xl font-bold mb-4 text-slate-900 dark:text-white">
                   {comparison.university1}
                 </h3>
 
-                <ul className="space-y-3">
+                <ul className="space-y-3 text-slate-700 dark:text-slate-300">
 
                   {comparison.cons[comparison.university1].map(
                     (item, index) => (
@@ -307,11 +288,11 @@ export default function UniversityComparisonDetails() {
 
               <div>
 
-                <h3 className="text-xl font-bold mb-4">
+                <h3 className="text-xl font-bold mb-4 text-slate-900 dark:text-white">
                   {comparison.university2}
                 </h3>
 
-                <ul className="space-y-3">
+                <ul className="space-y-3 text-slate-700 dark:text-slate-300">
 
                   {comparison.cons[comparison.university2].map(
                     (item, index) => (
@@ -331,11 +312,13 @@ export default function UniversityComparisonDetails() {
 
         </div>
 
+        {/* Best For & Recommendation */}
+
         <div className="grid lg:grid-cols-2 gap-8 mt-10">
 
-          <div className="bg-white rounded-3xl shadow-xl p-8">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-xl p-8 transition-colors">
 
-            <h2 className="text-3xl font-bold mb-6">
+            <h2 className="text-3xl font-bold mb-6 text-slate-900 dark:text-white">
               🎯 Best For
             </h2>
 
@@ -347,7 +330,7 @@ export default function UniversityComparisonDetails() {
                   {comparison.university1}
                 </h3>
 
-                <p className="mt-3 text-gray-700 leading-7">
+                <p className="mt-3 leading-8 text-slate-700 dark:text-slate-300">
                   {comparison.bestFor[comparison.university1]}
                 </p>
 
@@ -359,7 +342,7 @@ export default function UniversityComparisonDetails() {
                   {comparison.university2}
                 </h3>
 
-                <p className="mt-3 text-gray-700 leading-7">
+                <p className="mt-3 leading-8 text-slate-700 dark:text-slate-300">
                   {comparison.bestFor[comparison.university2]}
                 </p>
 
@@ -369,13 +352,13 @@ export default function UniversityComparisonDetails() {
 
           </div>
 
-          <div className="bg-blue-50 rounded-3xl shadow-xl border border-blue-300 p-8">
+          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-300 dark:border-blue-700 rounded-3xl shadow-xl p-8 transition-colors">
 
             <h2 className="text-3xl font-bold text-blue-700 mb-6">
               🤖 Personalized Recommendation
             </h2>
 
-            <p className="text-lg leading-8 whitespace-pre-wrap">
+            <p className="leading-8 whitespace-pre-wrap text-slate-700 dark:text-slate-300">
               {comparison.recommendation}
             </p>
 
@@ -386,5 +369,7 @@ export default function UniversityComparisonDetails() {
       </div>
 
     </div>
+
   );
+
 }

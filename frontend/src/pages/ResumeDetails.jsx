@@ -52,8 +52,8 @@ export default function ResumeDetails() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-100">
-        <p className="text-2xl font-semibold">
+      <div className="min-h-screen flex items-center justify-center bg-slate-100 dark:bg-slate-950 transition-colors">
+        <p className="text-2xl font-semibold text-slate-900 dark:text-white">
           Loading analysis...
         </p>
       </div>
@@ -62,14 +62,14 @@ export default function ResumeDetails() {
 
   if (error) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-100">
-        <p className="text-xl text-red-600 font-semibold">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-100 dark:bg-slate-950 transition-colors">
+        <p className="text-xl text-red-500 font-semibold">
           {error}
         </p>
 
         <Link
           to="/history"
-          className="mt-6 bg-blue-600 text-white px-6 py-3 rounded-lg"
+          className="mt-6 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg transition"
         >
           Back to Resume History
         </Link>
@@ -78,44 +78,44 @@ export default function ResumeDetails() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 p-8">
+    <div className="min-h-screen bg-slate-100 dark:bg-slate-950 transition-colors p-8">
       <div className="max-w-5xl mx-auto">
 
         <Link
           to="/history"
-          className="inline-block mb-6 text-blue-600 font-semibold"
+          className="inline-block mb-6 text-blue-600 dark:text-blue-400 font-semibold hover:underline"
         >
           ← Back to Resume History
         </Link>
 
-        <div className="bg-white rounded-2xl shadow-xl p-8">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl p-8 transition-colors">
 
-          <h1 className="text-4xl font-bold text-blue-700">
+          <h1 className="text-4xl font-bold text-blue-700 dark:text-blue-400">
             📄 Resume Analysis
           </h1>
 
-          <h2 className="text-2xl font-bold mt-4">
+          <h2 className="text-2xl font-bold mt-4 text-slate-900 dark:text-white">
             {resume.fileName}
           </h2>
 
           <div className="grid md:grid-cols-2 gap-6 mt-8">
 
-            <div className="bg-green-600 text-white rounded-xl p-6">
+            <div className="bg-green-600 text-white rounded-xl p-6 shadow-lg">
               <h3 className="text-xl font-bold">
                 ATS Score
               </h3>
 
-              <p className="text-5xl mt-4">
+              <p className="text-5xl mt-4 font-bold">
                 {resume.atsScore}
               </p>
             </div>
 
-            <div className="bg-blue-600 text-white rounded-xl p-6">
+            <div className="bg-blue-600 text-white rounded-xl p-6 shadow-lg">
               <h3 className="text-xl font-bold">
                 Resume Score
               </h3>
 
-              <p className="text-5xl mt-4">
+              <p className="text-5xl mt-4 font-bold">
                 {resume.resumeScore}/10
               </p>
             </div>
@@ -184,12 +184,12 @@ export default function ResumeDetails() {
             items={resume.suggestions}
           />
 
-          <div className="bg-indigo-600 text-white rounded-xl p-6 mt-6">
+          <div className="bg-indigo-600 text-white rounded-xl p-6 mt-6 shadow-lg">
             <h2 className="text-2xl font-bold">
               Final Verdict
             </h2>
 
-            <p className="mt-4">
+            <p className="mt-4 leading-7">
               {resume.verdict}
             </p>
           </div>
@@ -199,36 +199,35 @@ export default function ResumeDetails() {
     </div>
   );
 }
-
 function Section({ title, children }) {
   return (
-    <div className="bg-white border rounded-xl p-6 mt-6">
-      <h2 className="text-2xl font-bold mb-4">
+    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-6 mt-6 transition-colors">
+      <h2 className="text-2xl font-bold mb-4 text-slate-900 dark:text-white">
         {title}
       </h2>
 
-      {children}
+      <div className="text-slate-700 dark:text-slate-300 leading-8">
+        {children}
+      </div>
     </div>
   );
 }
 
 function ListSection({ title, items }) {
   return (
-    <div className="bg-white border rounded-xl p-6 mt-6">
-      <h2 className="text-2xl font-bold mb-4">
+    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-6 mt-6 transition-colors">
+      <h2 className="text-2xl font-bold mb-4 text-slate-900 dark:text-white">
         {title}
       </h2>
 
       {items && items.length > 0 ? (
-        <ul className="list-disc ml-6 space-y-2">
+        <ul className="list-disc ml-6 space-y-2 text-slate-700 dark:text-slate-300">
           {items.map((item, index) => (
-            <li key={index}>
-              {item}
-            </li>
+            <li key={index}>{item}</li>
           ))}
         </ul>
       ) : (
-        <p className="text-gray-500">
+        <p className="text-slate-500 dark:text-slate-400">
           No information available.
         </p>
       )}

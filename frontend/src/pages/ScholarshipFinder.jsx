@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import toast from "react-hot-toast";
 
 import { auth } from "../firebase";
 import { getProfile } from "../services/profileService";
@@ -46,6 +47,7 @@ export default function ScholarshipFinder() {
     } catch (error) {
 
       console.error(error);
+      toast.error("Unable to load profile.");
 
     } finally {
 
@@ -55,16 +57,16 @@ export default function ScholarshipFinder() {
 
   }
 
-  const handleChange = (e) => {
+  function handleChange(e) {
 
     setFormData((prev) => ({
       ...prev,
       [e.target.name]: e.target.value,
     }));
 
-  };
+  }
 
-  const findScholarships = async () => {
+  async function findScholarships() {
 
     try {
 
@@ -77,10 +79,13 @@ export default function ScholarshipFinder() {
 
       setScholarships(response.data);
 
+      toast.success("Scholarships loaded!");
+
     } catch (err) {
 
       console.error(err);
-      alert("Failed to fetch scholarships.");
+
+      toast.error("Failed to fetch scholarships.");
 
     } finally {
 
@@ -88,17 +93,15 @@ export default function ScholarshipFinder() {
 
     }
 
-  };
+  }
 
   if (profileLoading) {
 
     return (
 
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex justify-center items-center bg-slate-100 dark:bg-slate-950">
 
-        <h1 className="text-3xl font-bold">
-          Loading Profile...
-        </h1>
+        <div className="w-16 h-16 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
 
       </div>
 
@@ -108,235 +111,271 @@ export default function ScholarshipFinder() {
 
   return (
 
-    <div className="min-h-screen bg-slate-100 p-8">
+    <div className="min-h-screen bg-slate-100 dark:bg-slate-950 transition-colors duration-300 p-8">
 
-      <div className="max-w-6xl mx-auto bg-white rounded-2xl shadow-xl p-10">
+      <div className="max-w-7xl mx-auto">
 
-        <h1 className="text-5xl font-bold text-blue-700 mb-3">
+        <div className="bg-gradient-to-r from-blue-700 to-indigo-700 rounded-3xl shadow-xl p-10 text-white">
 
-          💰 AI Scholarship Finder
+          <h1 className="text-5xl font-bold">
 
-        </h1>
+            💰 AI Scholarship Finder
 
-        <p className="text-gray-600 mb-10">
+          </h1>
 
-          Discover scholarships personalized to your academic profile.
+          <p className="mt-4 text-blue-100 text-lg">
 
-        </p>
+            Discover scholarships perfectly matched to your academic profile.
 
-        <div className="grid md:grid-cols-2 gap-5">
-
-          <input
-            name="country"
-            value={formData.country}
-            readOnly
-            className="border p-3 rounded-lg bg-gray-100"
-          />
-
-          <input
-            name="major"
-            value={formData.major}
-            readOnly
-            className="border p-3 rounded-lg bg-gray-100"
-          />
-
-          <input
-            name="percentage"
-            value={formData.percentage}
-            readOnly
-            className="border p-3 rounded-lg bg-gray-100"
-          />
-
-          <input
-            name="sat"
-            value={formData.sat}
-            readOnly
-            className="border p-3 rounded-lg bg-gray-100"
-          />
-
-          <input
-            name="income"
-            value={formData.income}
-            placeholder="Annual Family Income (USD)"
-            onChange={handleChange}
-            className="border p-3 rounded-lg"
-          />
-
-          <select
-            name="financialAid"
-            value={formData.financialAid}
-            onChange={handleChange}
-            className="border p-3 rounded-lg"
-          >
-
-            <option>Yes</option>
-            <option>No</option>
-
-          </select>
+          </p>
 
         </div>
 
-        <button
-          onClick={findScholarships}
-          disabled={loading}
-          className="mt-8 w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white py-4 rounded-xl font-bold text-lg"
-        >
+        <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-xl mt-8 p-8 border border-slate-200 dark:border-slate-700">
 
-          {loading
-            ? "Finding Scholarships..."
-            : "Find Scholarships"}
+          <h2 className="text-3xl font-bold text-slate-900 dark:text-white mb-8">
 
-        </button>
+            Student Profile
 
-        <div className="mt-12 space-y-8">
+          </h2>
 
-          {scholarships.map((s, index) => (
+          <div className="grid md:grid-cols-2 gap-6">
 
-            <div
-              key={index}
-              className="bg-white rounded-2xl shadow-xl border border-gray-200 p-8"
+            <input
+              type="text"
+              name="country"
+              value={formData.country}
+              readOnly
+              placeholder="Country"
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white px-4 py-3"
+            />
+
+            <input
+              type="text"
+              name="major"
+              value={formData.major}
+              readOnly
+              placeholder="Major"
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white px-4 py-3"
+            />
+
+            <input
+              type="text"
+              name="percentage"
+              value={formData.percentage}
+              readOnly
+              placeholder="Percentage"
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white px-4 py-3"
+            />
+
+            <input
+              type="text"
+              name="sat"
+              value={formData.sat}
+              readOnly
+              placeholder="SAT"
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white px-4 py-3"
+            />
+
+            <input
+              type="text"
+              name="income"
+              value={formData.income}
+              onChange={handleChange}
+              placeholder="Annual Family Income (USD)"
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white px-4 py-3"
+            />
+
+            <select
+              name="financialAid"
+              value={formData.financialAid}
+              onChange={handleChange}
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white px-4 py-3"
             >
+              <option>Yes</option>
+              <option>No</option>
+            </select>
 
-              <div className="flex justify-between items-start">
+          </div>
 
-                <div>
+          <div className="mt-8">
 
-                  <h2 className="text-3xl font-bold text-blue-700">
+            <button
+              onClick={findScholarships}
+              disabled={loading}
+              className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white py-4 rounded-xl font-bold transition"
+            >
+              {loading ? "Finding Scholarships..." : "🔍 Find Scholarships"}
+            </button>
 
-                    {s.name}
+          </div>
 
-                  </h2>
+        </div>
+                {/* Scholarship Results */}
 
-                  <p className="text-gray-500 mt-1">
+        <div className="mt-10">
 
-                    {s.organization}
+          {scholarships.length === 0 && !loading && (
 
-                  </p>
+            <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-xl border border-slate-200 dark:border-slate-700 p-16 text-center">
 
-                </div>
+              <h2 className="text-3xl font-bold text-slate-900 dark:text-white">
 
-                <span className="bg-blue-100 text-blue-700 px-5 py-2 rounded-full font-bold">
+                🎓 No Scholarships Yet
 
-                  {s.match}
+              </h2>
 
-                </span>
+              <p className="mt-4 text-slate-600 dark:text-slate-400">
 
-              </div>
+                Click "Find Scholarships" to receive AI-powered scholarship recommendations.
 
-              <div className="grid md:grid-cols-2 gap-8 mt-8">
-
-                <div>
-
-                  <p>
-                    <strong>💰 Amount:</strong> {s.amount}
-                  </p>
-
-                  <p className="mt-2">
-                    <strong>⏰ Deadline:</strong> {s.deadline}
-                  </p>
-
-                  <p className="mt-2">
-                    <strong>⭐ Priority:</strong> {s.priority}
-                  </p>
-
-                  <p className="mt-2">
-                    <strong>📊 Difficulty:</strong> {s.difficulty}
-                  </p>
-
-                </div>
-
-                <div>
-
-                  <h3 className="font-bold">
-
-                    Eligibility
-
-                  </h3>
-
-                  <p className="mt-2 text-gray-700">
-
-                    {s.eligibility}
-
-                  </p>
-
-                </div>
-
-              </div>
-
-              <div className="mt-8">
-
-                <h3 className="font-bold text-lg">
-
-                  🤖 Why this scholarship?
-
-                </h3>
-
-                <p className="mt-3 text-gray-700">
-
-                  {s.reason}
-
-                </p>
-
-              </div>
-
-              <div className="mt-8">
-
-                <h3 className="font-bold text-lg">
-
-                  💡 AI Tips
-
-                </h3>
-
-                <p className="mt-3 text-gray-700">
-
-                  {s.tips}
-
-                </p>
-
-              </div>
-
-              <div className="mt-8">
-
-                <h3 className="font-bold text-lg">
-
-                  📄 Required Documents
-
-                </h3>
-
-                <ul className="list-disc ml-6 mt-3 space-y-2">
-
-                  {s.documents?.map((doc, i) => (
-
-                    <li key={i}>
-
-                      {doc}
-
-                    </li>
-
-                  ))}
-
-                </ul>
-
-              </div>
-
-              <a
-                href={s.link}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-block mt-8 bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-bold"
-              >
-
-                Apply Now →
-
-              </a>
+              </p>
 
             </div>
 
-          ))}
+          )}
+
+          <div className="space-y-8">
+
+            {scholarships.map((s, index) => (
+
+              <div
+                key={index}
+                className="bg-white dark:bg-slate-900 rounded-3xl shadow-xl border border-slate-200 dark:border-slate-700 p-8 transition hover:shadow-2xl"
+              >
+
+                <div className="flex flex-col lg:flex-row justify-between gap-6">
+
+                  <div>
+
+                    <h2 className="text-3xl font-bold text-blue-700 dark:text-blue-400">
+
+                      {s.name}
+
+                    </h2>
+
+                    <p className="mt-2 text-slate-600 dark:text-slate-400">
+
+                      {s.organization}
+
+                    </p>
+
+                  </div>
+
+                  <span className="self-start bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 px-5 py-2 rounded-full font-bold">
+
+                    {s.match}
+
+                  </span>
+
+                </div>
+
+                <div className="grid lg:grid-cols-2 gap-8 mt-8">
+
+                  <div className="space-y-3 text-slate-700 dark:text-slate-300">
+
+                    <p><strong>💰 Amount:</strong> {s.amount}</p>
+
+                    <p><strong>📅 Deadline:</strong> {s.deadline}</p>
+
+                    <p><strong>⭐ Priority:</strong> {s.priority}</p>
+
+                    <p><strong>📊 Difficulty:</strong> {s.difficulty}</p>
+
+                  </div>
+
+                  <div>
+
+                    <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+
+                      Eligibility
+
+                    </h3>
+
+                    <p className="mt-3 text-slate-700 dark:text-slate-300 leading-7">
+
+                      {s.eligibility}
+
+                    </p>
+
+                  </div>
+
+                </div>
+
+                <div className="mt-8">
+
+                  <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+
+                    🤖 Why this Scholarship?
+
+                  </h3>
+
+                  <p className="mt-3 text-slate-700 dark:text-slate-300 leading-7">
+
+                    {s.reason}
+
+                  </p>
+
+                </div>
+
+                <div className="mt-8">
+
+                  <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+
+                    💡 AI Tips
+
+                  </h3>
+
+                  <p className="mt-3 text-slate-700 dark:text-slate-300 leading-7">
+
+                    {s.tips}
+
+                  </p>
+
+                </div>
+
+                <div className="mt-8">
+
+                  <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-4">
+
+                    📄 Required Documents
+
+                  </h3>
+
+                  <div className="flex flex-wrap gap-3">
+
+                    {s.documents?.map((doc, i) => (
+
+                      <span
+                        key={i}
+                        className="px-4 py-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
+                      >
+                        {doc}
+                      </span>
+
+                    ))}
+
+                  </div>
+
+                </div>
+
+                <a
+                  href={s.link}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex mt-8 bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-bold transition"
+                >
+                  Apply Now →
+                </a>
+
+              </div>
+
+            ))}
+
+          </div>
 
         </div>
-
-      </div>
+              </div>
 
     </div>
 

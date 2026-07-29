@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
+
 import { auth, db } from "../firebase";
 
 import {
@@ -11,7 +13,12 @@ import { getProfile } from "../services/profileService";
 import { getApplications } from "../services/applicationService";
 import { getEssayHistory } from "../services/essayService";
 import { getAnalytics } from "../services/admissionAnalyticsService";
+
 import API_BASE_URL from "../config";
+
+import Button from "../components/ui/Button";
+import LoadingSpinner from "../components/ui/LoadingSpinner";
+import AILoader from "../components/ui/AILoader";
 
 export default function AdmissionPredictor() {
 
@@ -43,13 +50,17 @@ export default function AdmissionPredictor() {
 
       const uid = auth.currentUser.uid;
 
-      const profileData = await getProfile(uid);
-
-      const analytics = await getAnalytics(uid);
-
-      const essays = await getEssayHistory(uid);
-
-      const applications = await getApplications(uid);
+      const [
+        profileData,
+        analytics,
+        essays,
+        applications,
+      ] = await Promise.all([
+        getProfile(uid),
+        getAnalytics(uid),
+        getEssayHistory(uid),
+        getApplications(uid),
+      ]);
 
       setProfile(profileData);
 
@@ -63,6 +74,10 @@ export default function AdmissionPredictor() {
 
       console.error(error);
 
+      toast.error(
+        "Failed to load your admission profile."
+      );
+
     } finally {
 
       setLoading(false);
@@ -73,15 +88,24 @@ export default function AdmissionPredictor() {
 
   async function generatePrediction() {
 
-    if (!profile) return;
+    if (!profile) {
+
+      toast.error("Profile not found.");
+
+      return;
+
+    }
 
     setGenerating(true);
 
     try {
 
       const response = await fetch(
-        `${API_BASE_URL}/AdmissionPredictor`,
+
+        `${API_BASE_URL}/admission-predictor`,
+
         {
+
           method: "POST",
 
           headers: {
@@ -92,7 +116,8 @@ export default function AdmissionPredictor() {
 
             profile,
 
-            essays: predictionData.essays,
+            essays:
+              predictionData.essays,
 
             resumes:
               predictionData.analytics?.resumes || [],
@@ -103,47 +128,82 @@ export default function AdmissionPredictor() {
           }),
 
         }
+
       );
+
+      if (!response.ok) {
+
+        throw new Error("Server Error");
+
+      }
 
       const data = await response.json();
 
       setAiPrediction(data);
 
-if (auth.currentUser) {
-  await addDoc(
-    collection(
-      db,
-      "users",
-      auth.currentUser.uid,
-      "admissionPredictions"
-    ),
-    {
-      profile,
+      if (auth.currentUser) {
 
-      overallScore: data.overallScore,
+        await addDoc(
 
-      universities: data.universities,
+          collection(
 
-      strengths: data.strengths,
+            db,
 
-      weaknesses: data.weaknesses,
+            "users",
 
-      missingActivities: data.missingActivities,
+            auth.currentUser.uid,
 
-      roadmap: data.roadmap,
+            "admissionPredictions"
 
-      finalVerdict: data.finalVerdict,
+          ),
 
-      createdAt: serverTimestamp(),
-    }
-  );
-}
+          {
+
+            profile,
+
+            overallScore:
+              data.overallScore,
+
+            universities:
+              data.universities,
+
+            strengths:
+              data.strengths,
+
+            weaknesses:
+              data.weaknesses,
+
+            missingActivities:
+              data.missingActivities,
+
+            roadmap:
+              data.roadmap,
+
+            finalVerdict:
+              data.finalVerdict,
+
+            predictionVersion: "2.0",
+
+            createdAt:
+              serverTimestamp(),
+
+          }
+
+        );
+
+      }
+
+      toast.success(
+        "Admission prediction generated successfully!"
+      );
 
     } catch (error) {
 
       console.error(error);
 
-      alert("Prediction Failed");
+      toast.error(
+        "Failed to generate admission prediction."
+      );
 
     } finally {
 
@@ -152,8 +212,11 @@ if (auth.currentUser) {
     }
 
   }
+    function getOverallScore() {
 
-  function getOverallScore() {
+    if (aiPrediction?.overallScore) {
+      return aiPrediction.overallScore;
+    }
 
     let score = 0;
 
@@ -174,7 +237,6 @@ if (auth.currentUser) {
     );
 
     score += 20;
-
     score += 15;
 
     return Math.min(score, 100);
@@ -187,13 +249,9 @@ if (auth.currentUser) {
 
     return (
 
-      <div className="min-h-screen flex justify-center items-center">
+      <div className="min-h-screen flex items-center justify-center bg-slate-100 dark:bg-slate-950">
 
-        <h1 className="text-4xl font-bold">
-
-          Loading...
-
-        </h1>
+        <LoadingSpinner />
 
       </div>
 
@@ -203,315 +261,473 @@ if (auth.currentUser) {
 
   return (
 
-    <div className="min-h-screen bg-slate-100 p-8">
+    <div className="min-h-screen bg-slate-100 dark:bg-slate-950 transition-colors duration-300">
 
-      <div className="max-w-7xl mx-auto">
-              {/* Header */}
+      <div className="max-w-7xl mx-auto p-8">
 
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 mb-10">
+        {/* Header */}
 
-        <div>
+        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 mb-10">
 
-          <h1 className="text-5xl font-bold">
-            🎯 AI Admission Predictor
-          </h1>
+          <div>
 
-          <p className="text-gray-600 mt-3 text-lg">
-            Analyze your complete application using AI and estimate your
-            admission chances for top universities.
-          </p>
+            <h1 className="text-5xl font-bold text-slate-900 dark:text-white">
+              🎯 AI Admission Predictor
+            </h1>
+
+            <p className="text-slate-600 dark:text-slate-300 mt-3 text-lg">
+
+              Analyze your profile, essays, resumes,
+              extracurriculars and applications using
+              EduBridgeAI's AI engine.
+
+            </p>
+
+          </div>
+
+          <Button
+            onClick={generatePrediction}
+            loading={generating}
+          >
+            🚀 Predict My Chances
+          </Button>
 
         </div>
 
-        <button
-          onClick={generatePrediction}
-          disabled={generating}
-          className="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white px-8 py-4 rounded-xl text-lg font-semibold transition"
-        >
-          {generating
-            ? "Generating Prediction..."
-            : "🚀 Predict My Chances"}
-        </button>
+        {/* Student Profile */}
 
-      </div>
+        <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-lg p-8 mb-10 transition-colors">
 
-      {/* Student Profile */}
-
-      <div className="bg-white rounded-2xl shadow-lg p-8 mb-10">
-
-        <h2 className="text-3xl font-bold mb-8">
-          👤 Student Profile
-        </h2>
-
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-
-          <div>
-            <p className="text-gray-500">Name</p>
-            <h3 className="text-xl font-bold">
-              {profile?.fullName || "Not Provided"}
-            </h3>
-          </div>
-
-          <div>
-            <p className="text-gray-500">Major</p>
-            <h3 className="text-xl font-bold">
-              {profile?.major || "Not Provided"}
-            </h3>
-          </div>
-
-          <div>
-            <p className="text-gray-500">Dream University</p>
-            <h3 className="text-xl font-bold">
-              {profile?.dreamUniversity || "Not Selected"}
-            </h3>
-          </div>
-
-          <div>
-            <p className="text-gray-500">SAT</p>
-            <h3 className="text-xl font-bold">
-              {profile?.sat || "Not Available"}
-            </h3>
-          </div>
-
-        </div>
-
-      </div>
-
-      {!aiPrediction && (
-
-        <div className="bg-white rounded-2xl shadow-lg p-16 text-center">
-
-          <h2 className="text-3xl font-bold mb-6">
-            Ready for Your AI Evaluation?
+          <h2 className="text-3xl font-bold mb-8 text-slate-900 dark:text-white">
+            👤 Student Profile
           </h2>
 
-          <p className="text-gray-600 text-lg max-w-3xl mx-auto">
-            EduBridgeAI will analyze your profile, essays,
-            resume history and application tracker to estimate
-            your admission chances at top universities.
-          </p>
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
 
-        </div>
+            <div>
 
-      )}
+              <p className="text-slate-500 dark:text-slate-400">
+                Name
+              </p>
 
-      {aiPrediction && (
-        <>
-  {/* Overall Competitiveness */}
+              <h3 className="text-xl font-bold text-slate-900 dark:text-white">
 
-  <div className="grid lg:grid-cols-3 gap-8 mb-10">
+                {profile?.fullName || "Not Provided"}
 
-    <div className="bg-white rounded-2xl shadow-lg p-8 flex flex-col items-center">
+              </h3>
 
-      <h2 className="text-2xl font-bold mb-6">
-        🏆 Overall Competitiveness
-      </h2>
+            </div>
 
-      <div className="relative w-52 h-52">
+            <div>
 
-        <svg className="w-52 h-52 -rotate-90">
+              <p className="text-slate-500 dark:text-slate-400">
+                Major
+              </p>
 
-          <circle
-            cx="104"
-            cy="104"
-            r="85"
-            stroke="#E5E7EB"
-            strokeWidth="15"
-            fill="none"
-          />
+              <h3 className="text-xl font-bold text-slate-900 dark:text-white">
 
-          <circle
-            cx="104"
-            cy="104"
-            r="85"
-            stroke="#2563EB"
-            strokeWidth="15"
-            fill="none"
-            strokeDasharray={534}
-            strokeDashoffset={
-              534 - (534 * overallScore) / 100
-            }
-            strokeLinecap="round"
-          />
+                {profile?.major || "Not Provided"}
 
-        </svg>
+              </h3>
 
-        <div className="absolute inset-0 flex flex-col items-center justify-center">
+            </div>
 
-          <h1 className="text-5xl font-bold text-blue-700">
-            {aiPrediction.overallScore}
-          </h1>
+            <div>
 
-          <p className="text-gray-500">
-            /100
-          </p>
+              <p className="text-slate-500 dark:text-slate-400">
+                Dream University
+              </p>
 
-        </div>
+              <h3 className="text-xl font-bold text-slate-900 dark:text-white">
 
-      </div>
+                {profile?.dreamUniversity || "Not Selected"}
 
-      <p className="mt-8 text-center text-gray-600">
-        AI evaluation based on your complete profile.
-      </p>
+              </h3>
 
-    </div>
+            </div>
 
-    {/* Admission Chances */}
+            <div>
 
-    <div className="lg:col-span-2 bg-white rounded-2xl shadow-lg p-8">
+              <p className="text-slate-500 dark:text-slate-400">
+                SAT
+              </p>
 
-      <h2 className="text-3xl font-bold mb-8">
-        🎓 Estimated Admission Chances
-      </h2>
+              <h3 className="text-xl font-bold text-slate-900 dark:text-white">
 
-      {Object.entries({
-  MIT: aiPrediction.universities.MIT,
-  Harvard: aiPrediction.universities.Harvard,
-  Stanford: aiPrediction.universities.Stanford,
-  Princeton: aiPrediction.universities.Princeton,
-  Cornell: aiPrediction.universities.Cornell,
-  UIUC: aiPrediction.universities.UIUC,
-  "Georgia Tech": aiPrediction.universities.GeorgiaTech,
-}).map(([school, score]) => (
+                {profile?.sat || "Not Available"}
 
-        <div key={school} className="mb-6">
+              </h3>
 
-          <div className="flex justify-between mb-2">
-
-            <span className="font-semibold">
-              {school}
-            </span>
-
-            <span className="font-bold">
-              {score}%
-            </span>
+            </div>
 
           </div>
 
-          <div className="w-full bg-gray-200 rounded-full h-4">
+        </div>
 
-            <div
-              className="bg-blue-600 h-4 rounded-full"
-              style={{
-                width:`${score}%`,
-              }}
+        {!aiPrediction && !generating && (
+
+          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-lg p-16 text-center transition-colors">
+
+            <h2 className="text-3xl font-bold mb-6 text-slate-900 dark:text-white">
+
+              Ready for Your AI Evaluation?
+
+            </h2>
+
+            <p className="text-lg max-w-3xl mx-auto text-slate-600 dark:text-slate-300">
+
+              EduBridgeAI will analyze your profile,
+              essays, resume history,
+              extracurriculars and application tracker
+              to estimate your admission chances.
+
+            </p>
+
+          </div>
+
+        )}
+
+        {generating && (
+
+          <div className="my-12">
+
+            <AILoader
+              title="Analyzing Your Admission Profile..."
+              subtitle="Reviewing academics, essays, activities and university fit..."
             />
 
           </div>
 
-        </div>
+        )}
 
-      ))}
+        {aiPrediction && (
 
-    </div>
+          <>
 
-  </div>
+            {/* Overall Competitiveness */}
 
-  {/* Strengths & Weaknesses */}
+            <div className="grid lg:grid-cols-3 gap-8 mb-10">
 
-  <div className="grid lg:grid-cols-2 gap-8 mb-10">
+              <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-lg p-8 flex flex-col items-center transition-colors">
 
-    <div className="bg-white rounded-2xl shadow-lg p-8">
+                <h2 className="text-2xl font-bold mb-6 text-slate-900 dark:text-white">
 
-      <h2 className="text-3xl font-bold mb-6 text-green-700">
-        💪 Strengths
-      </h2>
+                  🏆 Overall Competitiveness
 
-      <div className="whitespace-pre-wrap leading-8 text-gray-700">
+                </h2>
 
-        <ul className="space-y-3">
-  {aiPrediction.strengths.map((item, index) => (
-    <li key={index}>✅ {item}</li>
-  ))}
-</ul>
+                <div className="relative w-56 h-56">
+
+                  <svg className="w-56 h-56 -rotate-90">
+
+                    <circle
+                      cx="112"
+                      cy="112"
+                      r="90"
+                      stroke="#E5E7EB"
+                      strokeWidth="15"
+                      fill="none"
+                    />
+
+                    <circle
+                      cx="112"
+                      cy="112"
+                      r="90"
+                      stroke="#2563EB"
+                      strokeWidth="15"
+                      fill="none"
+                      strokeDasharray={565}
+                      strokeDashoffset={
+                        565 - (565 * overallScore) / 100
+                      }
+                      strokeLinecap="round"
+                    />
+
+                  </svg>
+
+                  <div className="absolute inset-0 flex flex-col justify-center items-center">
+
+                    <h1 className="text-5xl font-bold text-blue-600 dark:text-blue-400">
+
+                      {overallScore}
+
+                    </h1>
+
+                    <p className="text-slate-500 dark:text-slate-400">
+
+                      /100
+
+                    </p>
+
+                  </div>
+
+                </div>
+
+                <p className="mt-8 text-center text-slate-600 dark:text-slate-300">
+
+                  AI evaluation based on your complete application profile.
+
+                </p>
+
+              </div>
+                            {/* Admission Chances */}
+
+              <div className="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl shadow-lg p-8 transition-colors">
+
+                <h2 className="text-3xl font-bold mb-8 text-slate-900 dark:text-white">
+                  🎓 Estimated Admission Chances
+                </h2>
+
+                {Object.entries({
+
+                  MIT: aiPrediction.universities?.MIT,
+
+                  Harvard:
+                    aiPrediction.universities?.Harvard,
+
+                  Stanford:
+                    aiPrediction.universities?.Stanford,
+
+                  Princeton:
+                    aiPrediction.universities?.Princeton,
+
+                  Cornell:
+                    aiPrediction.universities?.Cornell,
+
+                  UIUC:
+                    aiPrediction.universities?.UIUC,
+
+                  "Georgia Tech":
+                    aiPrediction.universities?.GeorgiaTech,
+
+                }).map(([school, score]) => (
+
+                  <div
+                    key={school}
+                    className="mb-6"
+                  >
+
+                    <div className="flex justify-between mb-2">
+
+                      <span className="font-semibold text-slate-900 dark:text-white">
+                        {school}
+                      </span>
+
+                      <span className="font-bold text-blue-600 dark:text-blue-400">
+                        {score ?? 0}%
+                      </span>
+
+                    </div>
+
+                    <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-4">
+
+                      <div
+                        className="bg-blue-600 h-4 rounded-full transition-all duration-700"
+                        style={{
+                          width: `${score ?? 0}%`,
+                        }}
+                      />
+
+                    </div>
+
+                  </div>
+
+                ))}
+
+              </div>
+
+            </div>
+
+            {/* Strengths & Weaknesses */}
+
+            <div className="grid lg:grid-cols-2 gap-8 mb-10">
+
+              {/* Strengths */}
+
+              <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-lg p-8 transition-colors">
+
+                <h2 className="text-3xl font-bold text-green-700 dark:text-green-400 mb-6">
+                  💪 Strengths
+                </h2>
+
+                <ul className="space-y-4">
+
+                  {aiPrediction.strengths?.map(
+                    (item, index) => (
+
+                      <li
+                        key={index}
+                        className="flex gap-3"
+                      >
+
+                        <span>✅</span>
+
+                        <span className="leading-7 text-slate-700 dark:text-slate-300">
+                          {item}
+                        </span>
+
+                      </li>
+
+                    )
+                  )}
+
+                </ul>
+
+              </div>
+
+              {/* Weaknesses */}
+
+              <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-lg p-8 transition-colors">
+
+                <h2 className="text-3xl font-bold text-red-600 dark:text-red-400 mb-6">
+                  ⚠ Weaknesses
+                </h2>
+
+                <ul className="space-y-4">
+
+                  {aiPrediction.weaknesses?.map(
+                    (item, index) => (
+
+                      <li
+                        key={index}
+                        className="flex gap-3"
+                      >
+
+                        <span>⚠️</span>
+
+                        <span className="leading-7 text-slate-700 dark:text-slate-300">
+                          {item}
+                        </span>
+
+                      </li>
+
+                    )
+                  )}
+
+                </ul>
+
+              </div>
+
+            </div>
+                        {/* Missing Activities */}
+
+            <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-lg p-8 mb-10 transition-colors">
+
+              <h2 className="text-3xl font-bold text-orange-600 dark:text-orange-400 mb-6">
+                🎯 Missing Extracurriculars
+              </h2>
+
+              <ul className="space-y-4">
+
+                {aiPrediction.missingActivities?.map(
+                  (item, index) => (
+
+                    <li
+                      key={index}
+                      className="flex gap-3"
+                    >
+
+                      <span>🎯</span>
+
+                      <span className="leading-7 text-slate-700 dark:text-slate-300">
+                        {item}
+                      </span>
+
+                    </li>
+
+                  )
+                )}
+
+              </ul>
+
+            </div>
+
+            {/* Roadmap */}
+
+            <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-lg p-8 mb-10 transition-colors">
+
+              <h2 className="text-3xl font-bold text-blue-700 dark:text-blue-400 mb-6">
+                🚀 12-Month Improvement Roadmap
+              </h2>
+
+              <ol className="space-y-5 list-decimal ml-6 text-slate-700 dark:text-slate-300">
+
+                {aiPrediction.roadmap?.map(
+                  (step, index) => (
+
+                    <li
+                      key={index}
+                      className="leading-8"
+                    >
+                      {step}
+                    </li>
+
+                  )
+                )}
+
+              </ol>
+
+            </div>
+
+            {/* Final Verdict */}
+
+            <div
+              className="
+                bg-green-50
+                dark:bg-green-950/30
+                border
+                border-green-300
+                dark:border-green-700
+                rounded-2xl
+                shadow-lg
+                p-8
+                mb-10
+              "
+            >
+
+              <h2 className="text-3xl font-bold text-green-700 dark:text-green-400 mb-6">
+                ⭐ Final Verdict
+              </h2>
+
+              <p className="leading-8 text-slate-700 dark:text-slate-300 whitespace-pre-wrap">
+
+                {aiPrediction.finalVerdict}
+
+              </p>
+
+            </div>
+
+            {/* Recommendation */}
+
+            <div className="bg-blue-50 dark:bg-blue-950/30 rounded-2xl p-8 border border-blue-200 dark:border-blue-700">
+
+              <h2 className="text-2xl font-bold text-blue-700 dark:text-blue-400 mb-4">
+                💡 EduBridgeAI Recommendation
+              </h2>
+
+              <p className="leading-8 text-slate-700 dark:text-slate-300">
+
+                Your admission prediction is an AI estimate based on your
+                academics, standardized test scores, essays, extracurricular
+                activities, resume, and application history.
+
+                Continue strengthening weak areas, improve your essays,
+                participate in meaningful extracurriculars, pursue leadership
+                opportunities, and maintain a balanced college list consisting
+                of Reach, Target, and Safety universities.
+
+              </p>
+
+            </div>
+
+          </>
+
+        )}
 
       </div>
 
     </div>
 
-    <div className="bg-white rounded-2xl shadow-lg p-8">
-
-      <h2 className="text-3xl font-bold mb-6 text-red-600">
-        ⚠ Weaknesses
-      </h2>
-
-      <div className="whitespace-pre-wrap leading-8 text-gray-700">
-
-        <ul className="space-y-3">
-  {aiPrediction.weaknesses.map((item, index) => (
-    <li key={index}>⚠️ {item}</li>
-  ))}
-</ul>
-
-      </div>
-
-    </div>
-
-  </div>
-    {/* Missing Activities */}
-
-  <div className="bg-white rounded-2xl shadow-lg p-8 mb-10">
-
-    <h2 className="text-3xl font-bold mb-6 text-orange-600">
-      🎯 Missing Extracurriculars
-    </h2>
-
-    <div className="whitespace-pre-wrap leading-8 text-gray-700">
-
-      <ul className="space-y-3">
-  {aiPrediction.missingActivities.map((item, index) => (
-    <li key={index}>🎯 {item}</li>
-  ))}
-</ul>
-
-    </div>
-
-  </div>
-
-  {/* Roadmap */}
-
-  <div className="bg-white rounded-2xl shadow-lg p-8 mb-10">
-
-    <h2 className="text-3xl font-bold mb-6 text-blue-700">
-      🚀 12-Month Improvement Roadmap
-    </h2>
-
-    <div className="whitespace-pre-wrap leading-8 text-gray-700">
-
-      <ol className="space-y-3 list-decimal ml-6">
-  {aiPrediction.roadmap.map((item, index) => (
-    <li key={index}>{item}</li>
-  ))}
-</ol>
-
-    </div>
-
-  </div>
-
-  {/* Final Verdict */}
-
-  <div className="bg-green-50 rounded-2xl shadow-lg border border-green-300 p-8 mb-10">
-
-    <h2 className="text-3xl font-bold mb-6 text-green-700">
-      ⭐ Final Verdict
-    </h2>
-
-    <div className="whitespace-pre-wrap leading-8 text-gray-700">
-
-      <p>{aiPrediction.finalVerdict}</p>
-
-    </div>
-
-  </div>
-
-</>
-
-)}
-
-</div>
-
-</div>
-
-);
+  );
 
 }

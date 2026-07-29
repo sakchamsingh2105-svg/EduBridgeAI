@@ -11,78 +11,101 @@ export default function ApplicationCard({
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow-lg p-6 hover:shadow-xl transition">
-
+    <div
+      className="
+        bg-white
+        dark:bg-slate-900
+        rounded-2xl
+        shadow-xl
+        border
+        border-slate-200
+        dark:border-slate-700
+        p-6
+        hover:shadow-2xl
+        transition-all
+      "
+    >
       <div className="flex justify-between items-start">
 
         <div>
-          <h2 className="text-2xl font-bold">
+
+          <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
             {application.university}
           </h2>
 
-          <p className="text-gray-500">
+          <p className="text-slate-500 dark:text-slate-400 mt-1">
             {application.country}
           </p>
+
         </div>
 
         <button
           onClick={() => onDelete(application.id)}
-          className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg"
+          className="
+            bg-red-600
+            hover:bg-red-700
+            text-white
+            px-4
+            py-2
+            rounded-lg
+            font-semibold
+            transition
+          "
         >
           Delete
         </button>
 
       </div>
 
-      <div className="grid grid-cols-2 gap-5 mt-6">
+      <div className="grid grid-cols-2 gap-5 mt-8">
 
-        <div>
-          <p className="font-semibold">Status</p>
-          <p>{application.status}</p>
-        </div>
+        <Info
+          title="Status"
+          value={application.status}
+        />
 
-        <div>
-          <p className="font-semibold">Deadline</p>
-          <p>{application.deadline || "Not Set"}</p>
-        </div>
+        <Info
+          title="Deadline"
+          value={application.deadline || "Not Set"}
+        />
 
-        <div>
-          <p className="font-semibold">Essay</p>
-          <p>{application.essay}</p>
-        </div>
+        <Info
+          title="Essay"
+          value={application.essay}
+        />
 
-        <div>
-          <p className="font-semibold">Resume</p>
-          <p>{application.resume}</p>
-        </div>
+        <Info
+          title="Resume"
+          value={application.resume}
+        />
 
-        <div>
-          <p className="font-semibold">Recommendation</p>
-          <p>{application.recommendation}</p>
-        </div>
+        <Info
+          title="Recommendation"
+          value={application.recommendation}
+        />
 
-        <div>
-          <p className="font-semibold">SAT</p>
-          <p>{application.sat}</p>
-        </div>
+        <Info
+          title="SAT"
+          value={application.sat}
+        />
 
       </div>
 
       <div className="mt-8">
 
-        <div className="flex justify-between mb-2">
+        <div className="flex justify-between mb-3">
 
-          <span className="font-semibold">
+          <span className="font-semibold text-slate-700 dark:text-slate-300">
             Progress
           </span>
 
-          <span className="font-bold text-blue-600">
+          <span className="font-bold text-blue-600 dark:text-blue-400">
             {progress}%
           </span>
 
         </div>
 
-        <div className="w-full bg-gray-200 rounded-full h-4 overflow-hidden">
+        <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-4 overflow-hidden">
 
           <div
             className={`h-4 rounded-full transition-all duration-500 ${getProgressColor()}`}
@@ -94,6 +117,21 @@ export default function ApplicationCard({
         </div>
 
       </div>
+    </div>
+  );
+}
+
+function Info({ title, value }) {
+  return (
+    <div>
+
+      <p className="font-semibold text-slate-700 dark:text-slate-300">
+        {title}
+      </p>
+
+      <p className="mt-1 text-slate-900 dark:text-white">
+        {value}
+      </p>
 
     </div>
   );

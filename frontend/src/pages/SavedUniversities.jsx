@@ -47,35 +47,35 @@ export default function SavedUniversities() {
   };
 
   return (
-    <div className="flex bg-gray-100 min-h-screen">
+    <div className="flex min-h-screen bg-slate-100 dark:bg-slate-950 transition-colors">
 
       <Sidebar />
 
       <div className="flex-1 ml-72 p-10">
 
-        <h1 className="text-4xl font-bold text-blue-700">
+        <h1 className="text-4xl font-bold text-blue-700 dark:text-blue-400">
           ⭐ Saved Universities
         </h1>
 
-        <p className="text-gray-600 mt-2">
+        <p className="mt-2 text-slate-600 dark:text-slate-400">
           Your personal university shortlist.
         </p>
 
         {loading ? (
 
-          <div className="mt-10 text-lg">
+          <div className="mt-10 text-lg text-slate-700 dark:text-slate-300">
             Loading...
           </div>
 
         ) : universities.length === 0 ? (
 
-          <div className="mt-10 bg-white rounded-xl shadow p-8 text-center">
+          <div className="mt-10 rounded-2xl bg-white dark:bg-slate-900 shadow-xl p-8 text-center transition-colors">
 
-            <h2 className="text-2xl font-bold">
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
               No Saved Universities
             </h2>
 
-            <p className="text-gray-600 mt-3">
+            <p className="mt-3 text-slate-600 dark:text-slate-400">
               Save universities from the College Matcher page.
             </p>
 
@@ -89,18 +89,18 @@ export default function SavedUniversities() {
 
               <div
                 key={uni.id}
-                className="bg-white rounded-xl shadow-lg p-6"
+                className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl p-6 transition-colors"
               >
 
                 <div className="flex justify-between items-start">
 
                   <div>
 
-                    <h2 className="text-2xl font-bold text-blue-700">
+                    <h2 className="text-2xl font-bold text-blue-700 dark:text-blue-400">
                       {uni.name}
                     </h2>
 
-                    <p className="text-gray-500 mt-1">
+                    <p className="mt-1 text-slate-500 dark:text-slate-400">
                       🌍 {uni.country}
                     </p>
 
@@ -108,14 +108,14 @@ export default function SavedUniversities() {
 
                   <button
                     onClick={() => handleDelete(uni.id)}
-                    className="bg-red-500 hover:bg-red-600 text-white px-5 py-2 rounded-lg"
+                    className="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-lg transition"
                   >
                     🗑 Remove
                   </button>
 
                 </div>
 
-                <div className="grid md:grid-cols-2 gap-3 mt-6">
+                <div className="grid md:grid-cols-2 gap-4 mt-6 text-slate-700 dark:text-slate-300">
 
                   <p>
                     🎯 <strong>Match:</strong> {uni.match}
@@ -137,9 +137,9 @@ export default function SavedUniversities() {
 
                 </div>
 
-                <div className="mt-6 border-t pt-4">
+                <div className="mt-6 border-t border-slate-200 dark:border-slate-700 pt-4">
 
-                  <p className="text-gray-700">
+                  <p className="text-slate-700 dark:text-slate-300 leading-7">
                     {uni.reason}
                   </p>
 

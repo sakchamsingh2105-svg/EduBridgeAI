@@ -1,7 +1,16 @@
 import { useState } from "react";
 import axios from "axios";
-import { saveUniversity } from "../services/universityService";
+import toast from "react-hot-toast";
+
 import API_BASE_URL from "../config";
+
+import InputField from "../components/ui/InputField";
+import Textarea from "../components/ui/Textarea";
+import Button from "../components/ui/Button";
+import LoadingSpinner from "../components/ui/LoadingSpinner";
+import Card from "../components/ui/Card";
+
+import { saveUniversity } from "../services/universityService";
 
 export default function CollegeMatcher() {
   const [formData, setFormData] = useState({
@@ -19,14 +28,14 @@ export default function CollegeMatcher() {
   const [loading, setLoading] = useState(false);
   const [universities, setUniversities] = useState([]);
 
-  const handleChange = (e) => {
+  function handleChange(e) {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
     });
-  };
+  }
 
-  const handleSubmit = async (e) => {
+  async function handleSubmit(e) {
     e.preventDefault();
 
     try {
@@ -34,288 +43,466 @@ export default function CollegeMatcher() {
       setUniversities([]);
 
       const response = await axios.post(
-        `${API_BASE_URL}/CollegeMatcher`,
+        `${API_BASE_URL}/college-match`,
         formData
       );
 
       setUniversities(response.data);
 
+      toast.success("Recommendations generated successfully!");
     } catch (error) {
       console.error(error);
-      alert("Failed to generate recommendations.");
+
+      toast.error(
+        error.response?.data?.error ||
+          "Failed to generate recommendations."
+      );
     } finally {
       setLoading(false);
     }
-  };
+  }
 
-  // ❤️ Save University
-  const handleSaveUniversity = async (university) => {
+  async function handleSaveUniversity(university) {
     try {
       const result = await saveUniversity(university);
-      alert(result.message);
+
+      toast.success(result.message);
     } catch (error) {
       console.error(error);
-      alert("Failed to save university.");
+      toast.error("Failed to save university.");
     }
-  };
+  }
 
   return (
-    <div className="min-h-screen bg-gray-100 py-10 px-6">
+    <div className="min-h-screen bg-slate-100 dark:bg-slate-950 py-10 px-6">
 
-      <div className="max-w-6xl mx-auto bg-white shadow-xl rounded-2xl p-10">
+      {loading && <LoadingSpinner />}
 
-        <h1 className="text-4xl font-bold text-center text-blue-700">
-          🎓 AI College Matcher
-        </h1>
+      <div className="max-w-7xl mx-auto">
 
-        <p className="text-center text-gray-600 mt-3">
-          Enter your academic profile and let EduBridgeAI recommend the best
-          universities for you.
-        </p>
+        {/* Header */}
 
-        <form
-          onSubmit={handleSubmit}
-          className="mt-10 grid md:grid-cols-2 gap-6"
-        >
+        <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-xl p-10">
 
-          <div>
-            <label className="font-semibold">
-              Full Name
-            </label>
+          <h1 className="text-5xl font-bold text-center text-blue-700 dark:text-blue-400">
+            🎓 AI College Matcher
+          </h1>
 
-            <input
-              type="text"
-              name="name"
+          <p className="text-center text-slate-600 dark:text-slate-300 mt-4 text-lg">
+            Enter your academic profile and let EduBridgeAI recommend the
+            universities that best match your academic achievements,
+            extracurricular profile, budget, and career goals.
+          </p>
+
+          <form
+            onSubmit={handleSubmit}
+            className="grid md:grid-cols-2 gap-6 mt-10"
+          >
+
+            <InputField
+              label="Full Name"
               value={formData.name}
-              onChange={handleChange}
-              className="w-full mt-2 border rounded-lg p-3"
               placeholder="Your Name"
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  name: e.target.value,
+                })
+              }
             />
-          </div>
 
-          <div>
-            <label className="font-semibold">
-              Country
-            </label>
-
-            <input
-              type="text"
-              name="country"
+            <InputField
+              label="Country"
               value={formData.country}
-              onChange={handleChange}
-              className="w-full mt-2 border rounded-lg p-3"
               placeholder="India"
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  country: e.target.value,
+                })
+              }
             />
-          </div>
 
-          <div>
-            <label className="font-semibold">
-              Intended Major
-            </label>
-
-            <input
-              type="text"
-              name="major"
+            <InputField
+              label="Intended Major"
               value={formData.major}
-              onChange={handleChange}
-              className="w-full mt-2 border rounded-lg p-3"
               placeholder="Computer Science"
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  major: e.target.value,
+                })
+              }
             />
-          </div>
 
-          <div>
-            <label className="font-semibold">
-              Class 12 Percentage
-            </label>
-
-            <input
+            <InputField
+              label="Class 12 Percentage"
               type="number"
-              name="percentage"
               value={formData.percentage}
-              onChange={handleChange}
-              className="w-full mt-2 border rounded-lg p-3"
               placeholder="95"
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  percentage: e.target.value,
+                })
+              }
             />
-          </div>
 
-          <div>
-            <label className="font-semibold">
-              SAT Score (Optional)
-            </label>
-
-            <input
+            <InputField
+              label="SAT Score (Optional)"
               type="number"
-              name="sat"
               value={formData.sat}
-              onChange={handleChange}
-              className="w-full mt-2 border rounded-lg p-3"
               placeholder="1500"
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  sat: e.target.value,
+                })
+              }
             />
-          </div>
 
-          <div>
-            <label className="font-semibold">
-              Annual Budget (USD)
-            </label>
-
-            <input
+            <InputField
+              label="Annual Budget (USD)"
               type="number"
-              name="budget"
               value={formData.budget}
-              onChange={handleChange}
-              className="w-full mt-2 border rounded-lg p-3"
               placeholder="10000"
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  budget: e.target.value,
+                })
+              }
             />
-          </div>
+                        <div>
+              <label className="block mb-2 font-semibold text-slate-700 dark:text-slate-300">
+                Need Financial Aid?
+              </label>
 
-          <div>
-            <label className="font-semibold">
-              Need Financial Aid?
-            </label>
-
-            <select
-              name="financialAid"
-              value={formData.financialAid}
-              onChange={handleChange}
-              className="w-full mt-2 border rounded-lg p-3"
-            >
-              <option>Yes</option>
-              <option>No</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="font-semibold">
-              Preferred University Size
-            </label>
-
-            <select
-              name="universitySize"
-              value={formData.universitySize}
-              onChange={handleChange}
-              className="w-full mt-2 border rounded-lg p-3"
-            >
-              <option>No Preference</option>
-              <option>Small</option>
-              <option>Medium</option>
-              <option>Large</option>
-            </select>
-          </div>
-
-          <div className="md:col-span-2">
-            <label className="font-semibold">
-              Research Interests
-            </label>
-
-            <textarea
-              name="researchInterest"
-              value={formData.researchInterest}
-              onChange={handleChange}
-              rows="5"
-              className="w-full mt-2 border rounded-lg p-3"
-              placeholder="Artificial Intelligence, Machine Learning, Robotics..."
-            />
-          </div>
-
-          <div className="md:col-span-2">
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white py-4 rounded-lg text-lg font-bold"
-            >
-              {loading
-                ? "Finding Universities..."
-                : "🎯 Find My Best Universities"}
-            </button>
-          </div>
-
-        </form>
-
-        {universities.length > 0 && (
-
-  <div className="mt-12">
-
-    <h2 className="text-3xl font-bold mb-6">
-      🎓 Recommended Universities
-    </h2>
-
-    <div className="grid gap-6">
-
-      {universities.map((uni, index) => (
-
-        <div
-          key={index}
-          className="bg-gray-100 rounded-xl p-6 shadow-lg hover:shadow-xl transition"
-        >
-
-          <div className="flex justify-between items-start">
-
-            <div>
-
-              <h3 className="text-2xl font-bold text-blue-700">
-                {uni.name}
-              </h3>
-
-              <p className="text-gray-500 mt-1">
-                🌍 {uni.country}
-              </p>
-
+              <select
+                name="financialAid"
+                value={formData.financialAid}
+                onChange={handleChange}
+                className="
+                  w-full
+                  rounded-xl
+                  border
+                  border-slate-300
+                  dark:border-slate-700
+                  bg-white
+                  dark:bg-slate-900
+                  px-4
+                  py-3
+                  outline-none
+                  focus:ring-2
+                  focus:ring-blue-500
+                "
+              >
+                <option>Yes</option>
+                <option>No</option>
+              </select>
             </div>
 
-            <button
-              onClick={() => handleSaveUniversity(uni)}
-              className="bg-red-500 hover:bg-red-600 text-white px-5 py-2 rounded-lg font-semibold"
-            >
-              ❤️ Save
-            </button>
+            <div>
+              <label className="block mb-2 font-semibold text-slate-700 dark:text-slate-300">
+                Preferred University Size
+              </label>
 
-          </div>
+              <select
+                name="universitySize"
+                value={formData.universitySize}
+                onChange={handleChange}
+                className="
+                  w-full
+                  rounded-xl
+                  border
+                  border-slate-300
+                  dark:border-slate-700
+                  bg-white
+                  dark:bg-slate-900
+                  px-4
+                  py-3
+                  outline-none
+                  focus:ring-2
+                  focus:ring-blue-500
+                "
+              >
+                <option>No Preference</option>
+                <option>Small</option>
+                <option>Medium</option>
+                <option>Large</option>
+              </select>
+            </div>
 
-          <div className="grid md:grid-cols-2 gap-3 mt-6">
+            <div className="md:col-span-2">
+              <Textarea
+                label="Research Interests"
+                name="researchInterest"
+                rows={5}
+                value={formData.researchInterest}
+                onChange={handleChange}
+                placeholder="Artificial Intelligence, Machine Learning, Robotics, Cybersecurity..."
+              />
+            </div>
 
-            <p>
-              🎯 <strong>Match:</strong> {uni.match}
-            </p>
+            <div className="md:col-span-2 pt-2">
+              <Button
+                type="submit"
+                loading={loading}
+                className="w-full"
+              >
+                🎯 Find My Best Universities
+              </Button>
+            </div>
 
-            <p>
-              🏆 <strong>Category:</strong> {uni.category}
-            </p>
-
-            <p>
-              📉 <strong>Acceptance Rate:</strong>{" "}
-              {uni.acceptanceRate}
-            </p>
-
-            <p>
-              💰 <strong>Scholarship:</strong>{" "}
-              {uni.scholarship}
-            </p>
-
-          </div>
-
-          <div className="mt-6 border-t pt-5">
-
-            <h4 className="font-bold text-lg mb-2">
-              Why this university?
-            </h4>
-
-            <p className="text-gray-700 leading-7">
-              {uni.reason}
-            </p>
-
-          </div>
+          </form>
 
         </div>
 
-      ))}
+        {/* ================= RESULTS ================= */}
 
-    </div>
+        {universities.length > 0 && (
 
-  </div>
+          <div className="mt-10">
 
-)}
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 mb-8">
+
+              <div>
+
+                <h2 className="text-4xl font-bold text-slate-900 dark:text-white">
+                  🎓 Recommended Universities
+                </h2>
+
+                <p className="text-slate-500 mt-2">
+                  Personalized recommendations generated by EduBridgeAI.
+                </p>
+
+              </div>
+
+              <div className="bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 px-5 py-3 rounded-full font-bold">
+                {universities.length} Universities Found
+              </div>
+
+            </div>
+
+            <div className="grid gap-8">
+                            {universities.map((uni, index) => (
+
+                <div
+                  key={index}
+                  className="
+                    bg-white
+                    dark:bg-slate-900
+                    rounded-3xl
+                    border
+                    border-slate-200
+                    dark:border-slate-700
+                    shadow-xl
+                    hover:shadow-2xl
+                    transition-all
+                    duration-300
+                    overflow-hidden
+                  "
+                >
+
+                  {/* Card Header */}
+
+                  <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-8">
+
+                    <div className="flex flex-col lg:flex-row lg:justify-between lg:items-start gap-6">
+
+                      <div>
+
+                        <h3 className="text-3xl font-bold">
+                          {uni.name}
+                        </h3>
+
+                        <p className="text-blue-100 mt-2 text-lg">
+                          🌍 {uni.country}
+                        </p>
+
+                      </div>
+
+                      <Button
+                        onClick={() => handleSaveUniversity(uni)}
+                        variant="secondary"
+                      >
+                        ❤️ Save University
+                      </Button>
+
+                    </div>
+
+                  </div>
+
+                  {/* Statistics */}
+
+                  <div className="grid lg:grid-cols-4 md:grid-cols-2 gap-5 p-8">
+
+                    <div className="bg-blue-50 dark:bg-slate-800 rounded-2xl p-5">
+
+                      <p className="text-slate-500 text-sm">
+                        Match Score
+                      </p>
+
+                      <h4 className="text-3xl font-bold text-blue-700 dark:text-blue-400 mt-2">
+                        {uni.match}
+                      </h4>
+
+                    </div>
+
+                    <div className="bg-green-50 dark:bg-slate-800 rounded-2xl p-5">
+
+                      <p className="text-slate-500 text-sm">
+                        Category
+                      </p>
+
+                      <h4 className="text-2xl font-bold text-green-700 dark:text-green-400 mt-2">
+                        {uni.category}
+                      </h4>
+
+                    </div>
+
+                    <div className="bg-orange-50 dark:bg-slate-800 rounded-2xl p-5">
+
+                      <p className="text-slate-500 text-sm">
+                        Acceptance Rate
+                      </p>
+
+                      <h4 className="text-2xl font-bold text-orange-600 dark:text-orange-400 mt-2">
+                        {uni.acceptanceRate}
+                      </h4>
+
+                    </div>
+
+                    <div className="bg-purple-50 dark:bg-slate-800 rounded-2xl p-5">
+
+                      <p className="text-slate-500 text-sm">
+                        Scholarship
+                      </p>
+
+                      <h4 className="text-xl font-bold text-purple-700 dark:text-purple-400 mt-2">
+                        {uni.scholarship}
+                      </h4>
+
+                    </div>
+
+                  </div>
+
+                  {/* AI Explanation */}
+
+                  <div className="px-8 pb-8">
+
+                    <div className="border-t border-slate-200 dark:border-slate-700 pt-6">
+
+                      <h4 className="text-2xl font-bold mb-4">
+                        🎯 Why EduBridgeAI Recommended This University
+                      </h4>
+
+                      <p className="text-slate-600 dark:text-slate-300 leading-8 whitespace-pre-wrap">
+                        {uni.reason}
+                      </p>
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+              ))}
+            </div>
+
+          </div>
+
+        )}
+
+        {/* Empty State */}
+
+        {!loading && universities.length === 0 && (
+
+          <div className="mt-12 bg-white dark:bg-slate-900 rounded-3xl shadow-xl p-12 text-center">
+
+            <div className="text-7xl mb-6">
+              🎓
+            </div>
+
+            <h2 className="text-3xl font-bold text-slate-800 dark:text-white">
+              Ready to Find Your Dream Universities?
+            </h2>
+
+            <p className="mt-4 text-slate-500 max-w-3xl mx-auto leading-8">
+
+              Fill in your academic profile above and let EduBridgeAI analyze
+              your grades, SAT score, budget, financial aid requirements,
+              intended major and research interests to recommend universities
+              that best fit your profile.
+
+            </p>
+
+            <div className="grid md:grid-cols-3 gap-6 mt-10">
+
+              <div className="bg-blue-50 dark:bg-slate-800 rounded-2xl p-6">
+
+                <div className="text-5xl mb-3">
+                  🎯
+                </div>
+
+                <h3 className="text-xl font-bold">
+                  Reach
+                </h3>
+
+                <p className="text-slate-500 mt-2">
+                  Highly competitive universities where admission is difficult
+                  but possible.
+                </p>
+
+              </div>
+
+              <div className="bg-green-50 dark:bg-slate-800 rounded-2xl p-6">
+
+                <div className="text-5xl mb-3">
+                  ✅
+                </div>
+
+                <h3 className="text-xl font-bold">
+                  Target
+                </h3>
+
+                <p className="text-slate-500 mt-2">
+                  Universities that closely match your academic profile and
+                  offer a strong chance of admission.
+                </p>
+
+              </div>
+
+              <div className="bg-purple-50 dark:bg-slate-800 rounded-2xl p-6">
+
+                <div className="text-5xl mb-3">
+                  🛡️
+                </div>
+
+                <h3 className="text-xl font-bold">
+                  Safety
+                </h3>
+
+                <p className="text-slate-500 mt-2">
+                  Universities where your profile is well above the average
+                  admitted student.
+                </p>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        )}
 
       </div>
+
+      {/* Loading Overlay */}
+
+      {loading && (
+        <LoadingSpinner message="Finding your best universities..." />
+      )}
 
     </div>
 
