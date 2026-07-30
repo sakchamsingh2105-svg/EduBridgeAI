@@ -1,13 +1,15 @@
 // frontend/src/firebase.js
 
 import { initializeApp } from "firebase/app";
+
 import {
   getAuth,
   GoogleAuthProvider,
+  setPersistence,
+  browserLocalPersistence,
 } from "firebase/auth";
-import {
-  getFirestore,
-} from "firebase/firestore";
+
+import { getFirestore } from "firebase/firestore";
 
 // Firebase Configuration
 const firebaseConfig = {
@@ -19,14 +21,35 @@ const firebaseConfig = {
   appId: "1:318450355421:web:7c46186e83ac96a6f31f34",
 };
 
+// ==========================
 // Initialize Firebase
+// ==========================
+
 export const app = initializeApp(firebaseConfig);
 
+// ==========================
 // Firebase Authentication
+// ==========================
+
 export const auth = getAuth(app);
 
-// Google Authentication Provider
+// Keep user logged in after refresh/reopening browser
+setPersistence(auth, browserLocalPersistence)
+  .then(() => {
+    console.log("✅ Firebase Auth Persistence Enabled");
+  })
+  .catch((error) => {
+    console.error("❌ Firebase Persistence Error:", error);
+  });
+
+// ==========================
+// Google Authentication
+// ==========================
+
 export const provider = new GoogleAuthProvider();
 
-// Cloud Firestore Database
+// ==========================
+// Firestore Database
+// ==========================
+
 export const db = getFirestore(app);
