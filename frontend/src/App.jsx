@@ -84,7 +84,7 @@ export default function App() {
     </ProtectedRoute>
   }
 />
-<Route path="*" element={<NotFound />} />
+
 
         {/* ================= AI Teacher ================= */}
 
@@ -316,7 +316,7 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-
+<Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
   );
