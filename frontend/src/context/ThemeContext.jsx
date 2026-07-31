@@ -1,13 +1,25 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 
 const ThemeContext = createContext();
 
-export function ThemeProvider({ children }) {
+function ThemeProviderInner({ children }) {
+  const location = useLocation();
+
   const [darkMode, setDarkMode] = useState(() => {
     return localStorage.getItem("theme") === "dark";
   });
 
   useEffect(() => {
+    // Force Login & Signup pages to stay light
+    if (
+      location.pathname === "/login" ||
+      location.pathname === "/signup"
+    ) {
+      document.documentElement.classList.remove("dark");
+      return;
+    }
+
     if (darkMode) {
       document.documentElement.classList.add("dark");
       localStorage.setItem("theme", "dark");
@@ -15,9 +27,8 @@ export function ThemeProvider({ children }) {
       document.documentElement.classList.remove("dark");
       localStorage.setItem("theme", "light");
     }
-  }, [darkMode]);
+  }, [darkMode, location.pathname]);
 
-  // Toggle helper
   const toggleTheme = () => {
     setDarkMode((prev) => !prev);
   };
@@ -33,6 +44,10 @@ export function ThemeProvider({ children }) {
       {children}
     </ThemeContext.Provider>
   );
+}
+
+export function ThemeProvider({ children }) {
+  return <ThemeProviderInner>{children}</ThemeProviderInner>;
 }
 
 export function useTheme() {
