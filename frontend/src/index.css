@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+/* Dark mode variant */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@plugin "@tailwindcss/typography";
+
+/* =========================
+   Theme
+========================= */
+
 :root {
   color-scheme: light;
 }
@@ -8,12 +17,33 @@ html.dark {
   color-scheme: dark;
 }
 
+/* =========================
+   Global Body
+========================= */
+
 body {
-  background: #f1f5f9;
-  color: #0f172a;
+  background: #f1f5f9; /* slate-100 */
+  color: #0f172a; /* slate-900 */
+  transition: background-color 0.3s ease, color 0.3s ease;
   margin: 0;
-  font-family: system-ui, sans-serif;
+  min-height: 100vh;
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
 }
+
+.dark body {
+  background: #020617; /* slate-950 */
+  color: #ffffff;
+}
+
+/* =========================
+   Forms
+========================= */
 
 input,
 textarea,
@@ -25,21 +55,38 @@ select {
   -webkit-text-fill-color: #111827;
 }
 
+.dark input,
+.dark textarea,
+.dark select {
+  color: #ffffff;
+  background: #1e293b;
+  border: 1px solid #475569;
+  -webkit-text-fill-color: #ffffff;
+}
+
 input::placeholder,
 textarea::placeholder {
   color: #9ca3af;
 }
 
-.dark body {
-  background: #020617;
-  color: white;
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #94a3b8;
 }
 
-.dark input,
-.dark textarea,
-.dark select {
-  color: white;
-  background: #1e293b;
-  border: 1px solid #475569;
-  -webkit-text-fill-color: white;
+/* =========================
+   Chrome Autofill
+========================= */
+
+input:-webkit-autofill,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-text-fill-color: #111827 !important;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+.dark input:-webkit-autofill,
+.dark textarea:-webkit-autofill,
+.dark select:-webkit-autofill {
+  -webkit-text-fill-color: #ffffff !important;
 }
