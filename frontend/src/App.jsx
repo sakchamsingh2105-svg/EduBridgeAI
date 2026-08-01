@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
 
 import Home from "./pages/Home";
 import Login from "./pages/Login";
@@ -46,278 +46,279 @@ import ProtectedRoute from "./components/ProtectedRoute";
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
+    <Routes>
 
-        {/* ================= Public Routes ================= */}
+      {/* Public Routes */}
 
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<Signup />} />
+      <Route path="/" element={<Home />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<Signup />} />
 
-        {/* ================= Dashboard ================= */}
+      {/* Dashboard */}
 
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <Dashboard />
-            </ProtectedRoute>
-          }
-        />
-        {/* ================= Settings ================= */}
+      <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute>
+            <Dashboard />
+          </ProtectedRoute>
+        }
+      />
 
-<Route
-  path="/settings"
-  element={
-    <ProtectedRoute>
-      <Settings />
-    </ProtectedRoute>
-  }
-/>
+      <Route
+        path="/settings"
+        element={
+          <ProtectedRoute>
+            <Settings />
+          </ProtectedRoute>
+        }
+      />
 
-<Route
-  path="/notifications"
-  element={
-    <ProtectedRoute>
-      <Notifications />
-    </ProtectedRoute>
-  }
-/>
+      <Route
+        path="/notifications"
+        element={
+          <ProtectedRoute>
+            <Notifications />
+          </ProtectedRoute>
+        }
+      />
 
+      {/* AI Teacher */}
 
-        {/* ================= AI Teacher ================= */}
+      <Route
+        path="/chat"
+        element={
+          <ProtectedRoute>
+            <Chat />
+          </ProtectedRoute>
+        }
+      />
 
-        <Route
-          path="/chat"
-          element={
-            <ProtectedRoute>
-              <Chat />
-            </ProtectedRoute>
-          }
-        />
+      {/* Essay */}
 
-        {/* ================= Essay Reviewer ================= */}
+      <Route
+        path="/essay-reviewer"
+        element={
+          <ProtectedRoute>
+            <EssayReviewer />
+          </ProtectedRoute>
+        }
+      />
 
-        <Route
-          path="/essay-reviewer"
-          element={
-            <ProtectedRoute>
-              <EssayReviewer />
-            </ProtectedRoute>
-          }
-        />
+      <Route
+        path="/essay-history"
+        element={
+          <ProtectedRoute>
+            <EssayHistory />
+          </ProtectedRoute>
+        }
+      />
 
-        <Route
-          path="/essay-history"
-          element={
-            <ProtectedRoute>
-              <EssayHistory />
-            </ProtectedRoute>
-          }
-        />
+      <Route
+        path="/essay/:id"
+        element={
+          <ProtectedRoute>
+            <EssayDetails />
+          </ProtectedRoute>
+        }
+      />
 
-        <Route
-          path="/essay/:id"
-          element={
-            <ProtectedRoute>
-              <EssayDetails />
-            </ProtectedRoute>
-          }
-        />
+      {/* Resume */}
 
-        {/* ================= Resume Analyzer ================= */}
+      <Route
+        path="/resume"
+        element={
+          <ProtectedRoute>
+            <ResumeAnalyzer />
+          </ProtectedRoute>
+        }
+      />
 
-        <Route
-          path="/resume"
-          element={
-            <ProtectedRoute>
-              <ResumeAnalyzer />
-            </ProtectedRoute>
-          }
-        />
+      <Route
+        path="/history"
+        element={
+          <ProtectedRoute>
+            <ResumeHistory />
+          </ProtectedRoute>
+        }
+      />
 
-        <Route
-          path="/history"
-          element={
-            <ProtectedRoute>
-              <ResumeHistory />
-            </ProtectedRoute>
-          }
-        />
+      <Route
+        path="/resume/:id"
+        element={
+          <ProtectedRoute>
+            <ResumeDetails />
+          </ProtectedRoute>
+        }
+      />
 
-        {/* ================= Resume Details ================= */}
-                <Route
-          path="/resume/:id"
-          element={
-            <ProtectedRoute>
-              <ResumeDetails />
-            </ProtectedRoute>
-          }
-        />
+      {/* College */}
 
-        {/* ================= College Tools ================= */}
+      <Route
+        path="/college-matcher"
+        element={
+          <ProtectedRoute>
+            <CollegeMatcher />
+          </ProtectedRoute>
+        }
+      />
 
-        <Route
-          path="/college-matcher"
-          element={
-            <ProtectedRoute>
-              <CollegeMatcher />
-            </ProtectedRoute>
-          }
-        />
+      <Route
+        path="/college-recommendation"
+        element={
+          <ProtectedRoute>
+            <CollegeRecommendation />
+          </ProtectedRoute>
+        }
+      />
 
-        <Route
-          path="/college-recommendation"
-          element={
-            <ProtectedRoute>
-              <CollegeRecommendation />
-            </ProtectedRoute>
-          }
-        />
+      <Route
+        path="/recommendations"
+        element={
+          <ProtectedRoute>
+            <RecommendationHistory />
+          </ProtectedRoute>
+        }
+      />
 
-        <Route
-          path="/recommendations"
-          element={
-            <ProtectedRoute>
-              <RecommendationHistory />
-            </ProtectedRoute>
-          }
-        />
+      <Route
+        path="/recommendation/:id"
+        element={
+          <ProtectedRoute>
+            <RecommendationDetails />
+          </ProtectedRoute>
+        }
+      />
 
-        <Route
-          path="/recommendation/:id"
-          element={
-            <ProtectedRoute>
-              <RecommendationDetails />
-            </ProtectedRoute>
-          }
-        />
+      {/* Scholarship */}
 
-        {/* ================= Scholarships ================= */}
+      <Route
+        path="/scholarships"
+        element={
+          <ProtectedRoute>
+            <ScholarshipFinder />
+          </ProtectedRoute>
+        }
+      />
 
-        <Route
-          path="/scholarships"
-          element={
-            <ProtectedRoute>
-              <ScholarshipFinder />
-            </ProtectedRoute>
-          }
-        />
+      {/* Admission */}
 
-        {/* ================= Admission ================= */}
+      <Route
+        path="/admission-predictor"
+        element={
+          <ProtectedRoute>
+            <AdmissionPredictor />
+          </ProtectedRoute>
+        }
+      />
 
-        <Route
-          path="/admission-predictor"
-          element={
-            <ProtectedRoute>
-              <AdmissionPredictor />
-            </ProtectedRoute>
-          }
-        />
+      <Route
+        path="/admission-analytics"
+        element={
+          <ProtectedRoute>
+            <AdmissionAnalytics />
+          </ProtectedRoute>
+        }
+      />
 
-        <Route
-          path="/admission-analytics"
-          element={
-            <ProtectedRoute>
-              <AdmissionAnalytics />
-            </ProtectedRoute>
-          }
-        />
+      <Route
+        path="/action-plan"
+        element={
+          <ProtectedRoute>
+            <ActionPlan />
+          </ProtectedRoute>
+        }
+      />
 
-        <Route
-          path="/action-plan"
-          element={
-            <ProtectedRoute>
-              <ActionPlan />
-            </ProtectedRoute>
-          }
-        />
+      <Route
+        path="/application-tracker"
+        element={
+          <ProtectedRoute>
+            <ApplicationTracker />
+          </ProtectedRoute>
+        }
+      />
 
-        <Route
-          path="/application-tracker"
-          element={
-            <ProtectedRoute>
-              <ApplicationTracker />
-            </ProtectedRoute>
-          }
-        />
+      {/* Profile */}
 
-        {/* ================= Profile ================= */}
+      <Route
+        path="/profile"
+        element={
+          <ProtectedRoute>
+            <Profile />
+          </ProtectedRoute>
+        }
+      />
 
-        <Route
-  path="/profile"
-  element={<Profile />}
-/>
+      <Route
+        path="/saved-universities"
+        element={
+          <ProtectedRoute>
+            <SavedUniversities />
+          </ProtectedRoute>
+        }
+      />
 
-        <Route
-          path="/saved-universities"
-          element={
-            <ProtectedRoute>
-              <SavedUniversities />
-            </ProtectedRoute>
-          }
-        />
+      {/* Interview */}
 
-        {/* ================= Interview Coach ================= */}
+      <Route
+        path="/interview-coach"
+        element={
+          <ProtectedRoute>
+            <InterviewCoach />
+          </ProtectedRoute>
+        }
+      />
 
-        <Route
-          path="/interview-coach"
-          element={
-            <ProtectedRoute>
-              <InterviewCoach />
-            </ProtectedRoute>
-          }
-        />
+      <Route
+        path="/interview-history"
+        element={
+          <ProtectedRoute>
+            <InterviewHistory />
+          </ProtectedRoute>
+        }
+      />
 
-        <Route
-          path="/interview-history"
-          element={
-            <ProtectedRoute>
-              <InterviewHistory />
-            </ProtectedRoute>
-          }
-        />
+      <Route
+        path="/interview/:id"
+        element={
+          <ProtectedRoute>
+            <InterviewDetails />
+          </ProtectedRoute>
+        }
+      />
 
-        <Route
-          path="/interview/:id"
-          element={
-            <ProtectedRoute>
-              <InterviewDetails />
-            </ProtectedRoute>
-          }
-        />
+      {/* University Compare */}
 
-        {/* ================= University Compare ================= */}
+      <Route
+        path="/university-compare"
+        element={
+          <ProtectedRoute>
+            <UniversityCompare />
+          </ProtectedRoute>
+        }
+      />
 
-        <Route
-          path="/university-compare"
-          element={
-            <ProtectedRoute>
-              <UniversityCompare />
-            </ProtectedRoute>
-          }
-        />
+      <Route
+        path="/university-comparison-history"
+        element={
+          <ProtectedRoute>
+            <UniversityComparisonHistory />
+          </ProtectedRoute>
+        }
+      />
 
-        <Route
-          path="/university-comparison-history"
-          element={
-            <ProtectedRoute>
-              <UniversityComparisonHistory />
-            </ProtectedRoute>
-          }
-        />
+      <Route
+        path="/university-comparison/:id"
+        element={
+          <ProtectedRoute>
+            <UniversityComparisonDetails />
+          </ProtectedRoute>
+        }
+      />
 
-        <Route
-          path="/university-comparison/:id"
-          element={
-            <ProtectedRoute>
-              <UniversityComparisonDetails />
-            </ProtectedRoute>
-          }
-        />
-<Route path="*" element={<NotFound />} />
-      </Routes>
-    </BrowserRouter>
+      <Route path="*" element={<NotFound />} />
+
+    </Routes>
   );
 }
