@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+
 import Navbar from "../components/Navbar";
 import Hero from "../components/Hero";
 import Stats from "../components/Stats";
@@ -9,8 +11,13 @@ import CTA from "../components/CTA";
 import Footer from "../components/Footer";
 
 export default function Home() {
+  useEffect(() => {
+    // Force light mode on the landing page
+    document.documentElement.classList.remove("dark");
+  }, []);
+
   return (
-    <>
+    <div className="bg-white text-slate-900 min-h-screen">
       <Navbar />
       <Hero />
       <Stats />
@@ -20,6 +27,6 @@ export default function Home() {
       <FAQ />
       <CTA />
       <Footer />
-    </>
+    </div>
   );
 }
