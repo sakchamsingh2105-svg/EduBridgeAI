@@ -1,164 +1,169 @@
 # 🎓 EduBridgeAI
 
-An AI-powered college admissions platform that helps students improve their applications using Generative AI.
+<p align="center">
+  <img src="https://img.shields.io/badge/AI-Powered-blue?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/React-Frontend-61DAFB?style=for-the-badge&logo=react" />
+  <img src="https://img.shields.io/badge/Node.js-Backend-339933?style=for-the-badge&logo=node.js" />
+  <img src="https://img.shields.io/badge/Firebase-Database-FFCA28?style=for-the-badge&logo=firebase" />
+  <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" />
+</p>
 
-EduBridgeAI provides personalized university recommendations, AI-powered essay reviews, ATS resume analysis, scholarship matching, admission prediction, interview preparation, and much more.
+<p align="center">
+An AI-powered college admission platform that helps students improve applications, analyze resumes, discover scholarships, compare universities, prepare for interviews, and track their admission journey.
+</p>
+
+---
+
+## 🌐 Live Demo
+
+**https://edubridgeai-w86g.onrender.com**
 
 ---
 
 # 🚀 Features
 
-## 🤖 AI Chat Assistant
-- Ask college admission questions
-- Personalized guidance
-- Instant AI responses
+### 🤖 AI Teacher
 
-## 📝 Essay Reviewer
-- AI essay evaluation
-- Grammar improvement
-- Structure analysis
-- Suggestions for stronger essays
+- Instant AI guidance
+- Admission counseling
+- Personalized academic support
 
-## 📄 Resume Analyzer
-- ATS score
+---
+
+### 📄 Resume Analyzer
+
+- ATS analysis
+- Resume feedback
+- Resume history
 - Resume score
-- Technical skills analysis
-- Missing keywords
-- Resume improvement suggestions
 
-## 🎓 College Recommendation
-- Personalized university recommendations
-- Reach / Target / Safety colleges
-- Scholarship suggestions
-- Admission roadmap
+---
 
-## 🏫 College Matcher
-- Find universities matching your profile
-- Compare admission competitiveness
+### ✍ Essay Reviewer
 
-## 📈 Admission Predictor
-- Predict admission chances
-- AI-powered analysis
+- AI essay evaluation
+- Grammar suggestions
+- Structure improvement
+- Essay history
 
-## 💰 Scholarship Finder
-- Scholarships based on
-  - Country
-  - Major
-  - Family income
-  - Academic performance
+---
 
-## 🎤 AI Interview Coach
-- Mock interview questions
+### 🎯 College Recommendation
+
+- AI university matching
+- Personalized recommendations
+- Recommendation history
+
+---
+
+### 🎓 Scholarship Finder
+
+- Scholarship discovery
+- Financial aid recommendations
+- Eligibility matching
+
+---
+
+### 🎤 AI Interview Coach
+
+- Mock interviews
 - AI feedback
-- Improvement suggestions
+- Performance history
 
-## ⚖ University Comparison
-- Compare multiple universities
-- Tuition
-- Rankings
-- Acceptance rates
-- Programs
+---
 
-## 📑 PDF Export
-- Export AI reports
-- Save recommendation reports
+### 📊 Admission Dashboard
 
-## ☁ Firebase Integration
-- Authentication
-- Firestore Database
-- Secure user data
+- Admission analytics
+- Application tracker
+- Progress monitoring
+- Personalized insights
+
+---
+
+### 👤 User Profile
+
+- Academic profile
+- SAT scores
+- Dream university
+- Intended major
 
 ---
 
 # 🛠 Tech Stack
 
-### Frontend
-- React
-- Vite
-- Tailwind CSS
-- React Router
-- Axios
+## Frontend
 
-### Backend
+- React
+- React Router
+- Tailwind CSS
+- Axios
+- React Hot Toast
+
+## Backend
+
 - Node.js
 - Express.js
 
-### AI
-- Google Gemini API
+## Database
 
-### Database
-- Firebase Firestore
-
-### Authentication
 - Firebase Authentication
+- Cloud Firestore
 
-### Other Libraries
-- jsPDF
-- html2canvas
-- React Markdown
-- Multer
-- pdf-parse
+## AI
+
+- Gemini API
+
+## Deployment
+
+- Render
 
 ---
 
 # 📂 Project Structure
 
 ```
-client/
+EduBridgeAI
 │
-├── components/
-├── pages/
-├── services/
-├── utils/
-├── firebase.js
-└── App.jsx
-
-server/
+├── frontend
+│   ├── src
+│   ├── components
+│   ├── pages
+│   ├── services
+│   ├── context
+│   └── firebase.js
 │
-├── routes/
-├── uploads/
-├── data/
-├── server.js
-└── package.json
+├── backend
+│   ├── routes
+│   ├── data
+│   ├── server.js
+│   └── package.json
+│
+└── README.md
 ```
 
 ---
 
-# 📸 Screenshots
+# ⚡ Installation
 
-Add screenshots here after deployment.
-
-Example:
-
-- Login Page
-- Dashboard
-- Resume Analyzer
-- Essay Reviewer
-- College Recommendation
-- Scholarship Finder
-
----
-
-# ⚙ Installation
-
-## Clone Repository
+Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/EduBridgeAI.git
+git clone https://github.com/sakchamkumar/EduBridgeAI.git
 ```
 
-## Install Frontend
+Install frontend
 
 ```bash
-cd client
+cd frontend
 npm install
 npm run dev
 ```
 
-## Install Backend
+Install backend
 
 ```bash
-cd server
+cd backend
 npm install
 npm start
 ```
@@ -167,36 +172,60 @@ npm start
 
 # 🔑 Environment Variables
 
-Create a `.env` file inside the backend.
+Backend
 
 ```
-GEMINI_API_KEY=YOUR_API_KEY
+GEMINI_API_KEY=
+FIREBASE_API_KEY=
+FIREBASE_PROJECT_ID=
+FIREBASE_STORAGE_BUCKET=
+FIREBASE_APP_ID=
 ```
-
-Firebase configuration should be added in the frontend.
 
 ---
 
-# 🌟 Future Improvements
+# 📈 Roadmap
 
-- AI Voice Assistant
-- Application Tracker
-- Mobile App
-- AI Document Scanner
-- AI Financial Aid Planner
-- AI Course Recommendation
-- Real-time University Rankings
+- AI Teacher
+- Resume Analyzer
+- Essay Reviewer
+- Scholarship Finder
+- Interview Coach
+- University Comparison
+- Admission Predictor
+- Mobile Application
 
 ---
 
-# 👨‍💻 Author
+# 🤝 Contributing
 
-**Sakcham Kumar**
+Contributions are welcome.
 
-AI Developer | Student | Future Computer Science Major
+Fork the repository.
+
+Create a feature branch.
+
+Submit a Pull Request.
 
 ---
 
 # 📜 License
 
 This project is licensed under the MIT License.
+
+---
+
+# 👨‍💻 Developer
+
+**Sakcham Kumar**
+
+Computer Science Student
+
+AI • Education • Software Engineering
+
+GitHub:
+https://github.com/sakchamkumar
+
+---
+
+⭐ If you like this project, consider giving it a star.
