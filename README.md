@@ -1,123 +1,109 @@
-<h1 align="center">
-🎓 EduBridgeAI
-</h1>
+# 🎓 EduBridgeAI
 
 <p align="center">
-An AI-powered College Admission Platform that helps students build stronger applications using Artificial Intelligence.
+
+AI-powered college admission platform helping students build stronger university applications.
+
 </p>
 
 <p align="center">
 
 <a href="https://edubridgeai-w86g.onrender.com">
-<img src="https://img.shields.io/badge/Live-Demo-blue?style=for-the-badge">
+<img src="https://img.shields.io/badge/🌐 Live Demo-Visit-blue?style=for-the-badge">
 </a>
 
-<img src="https://img.shields.io/badge/React-19-blue?style=for-the-badge&logo=react">
+<img src="https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react">
 
-<img src="https://img.shields.io/badge/Node.js-Express-green?style=for-the-badge&logo=node.js">
+<img src="https://img.shields.io/badge/Node.js-Express-339933?style=for-the-badge&logo=node.js">
 
 <img src="https://img.shields.io/badge/Firebase-Firestore-orange?style=for-the-badge&logo=firebase">
 
-<img src="https://img.shields.io/badge/AI-Gemini-purple?style=for-the-badge">
-
-<img src="https://img.shields.io/badge/TailwindCSS-v4-38BDF8?style=for-the-badge&logo=tailwindcss">
+<img src="https://img.shields.io/badge/Gemini-AI-purple?style=for-the-badge">
 
 </p>
 
 ---
 
-# 🌍 Live Website
+# 🚀 Live Website
 
-### 🚀 https://edubridgeai-w86g.onrender.com
+https://edubridgeai-w86g.onrender.com
 
 ---
 
-# 📖 About EduBridgeAI
+# 📖 About
 
-EduBridgeAI is an AI-powered platform that assists students throughout the entire college admission journey.
+EduBridgeAI is an AI-powered platform designed to simplify the university admission journey.
 
-Instead of using multiple websites for essay review, resume analysis, scholarships, university research, interview preparation, and application tracking, EduBridgeAI combines everything into a single intelligent platform.
+Instead of using multiple websites for essay review, resume analysis, scholarship search, interview preparation, and university recommendations, students can access everything from one intelligent dashboard.
 
-The goal is to make high-quality admission guidance accessible to every student regardless of their background.
+The project combines modern web technologies with Google's Gemini AI to provide personalized admission guidance.
 
 ---
 
 # ✨ Features
 
-## 🤖 AI Teacher
-
-- Personalized AI assistant
-- College admission guidance
-- Academic support
-
----
-
-## 📄 Resume Analyzer
-
-- ATS Resume Analysis
-- Resume Score
-- Resume Suggestions
-- Resume History
+- 🤖 AI Admission Assistant
+- 📄 Resume Analyzer
+- ✍️ Essay Reviewer
+- 🎓 College Recommendation System
+- 🏆 Scholarship Finder
+- 🎤 AI Interview Coach
+- 📊 Admission Analytics
+- 📈 Admission Predictor
+- 📅 Application Tracker
+- ❤️ Saved Universities
+- 👤 Student Dashboard
+- 🌙 Dark Mode
 
 ---
 
-## ✍ AI Essay Reviewer
+# 🖼️ Screenshots
 
-- Grammar Analysis
-- Structure Review
-- Clarity Improvement
-- AI Feedback
-- Essay History
+## Homepage
+
+![Homepage](screenshots/homepage.png)
 
 ---
 
-## 🎓 College Recommendation System
+## Dashboard
 
-- AI University Matching
-- Personalized Recommendations
-- Recommendation History
+![Dashboard](screenshots/dashboard.png)
 
 ---
 
-## 🎯 College Matcher
+## Login
 
-- Find universities based on your profile
-- Compare academic fit
-- Admission chances
+![Login](screenshots/login.png)
 
 ---
 
-## 💰 Scholarship Finder
+## Resume Analyzer
 
-- Scholarship Search
-- Financial Aid Discovery
-- Personalized Results
+![Resume Analyzer](screenshots/resumeanalyzer.png)
 
 ---
 
-## 🎤 AI Interview Coach
+## Essay Reviewer
 
-- Mock Interviews
-- AI Feedback
-- Interview History
+![Essay Reviewer](screenshots/essayreviewer.png)
 
 ---
 
-## 📊 Admission Dashboard
+## Scholarship Finder
 
-- Admission Readiness Score
-- Progress Tracking
-- Application Statistics
-- AI Recommendations
+![Scholarship Finder](screenshots/scholarshipfinder.png)
 
 ---
 
-## 👤 Student Profile
+## College Recommendation
 
-- Dream University
-- Intended Major
-- SAT Score
-- Academic Information
+![College Recommendation](screenshots/collegerecommendation.png)
+
+---
+
+## Interview Coach
+
+![Interview Coach](screenshots/interviewcoach.png)
 
 ---
 
@@ -126,19 +112,22 @@ The goal is to make high-quality admission guidance accessible to every student 
 ### Frontend
 
 - React
+- Vite
+- TailwindCSS
 - React Router
-- Tailwind CSS v4
-- Axios
 
 ### Backend
 
 - Node.js
-- Express.js
+- Express
 
 ### Database
 
+- Firebase Firestore
+
+### Authentication
+
 - Firebase Authentication
-- Cloud Firestore
 
 ### AI
 
@@ -147,4 +136,70 @@ The goal is to make high-quality admission guidance accessible to every student 
 ### Deployment
 
 - Render
-- 
+
+---
+
+# 📂 Project Structure
+
+```
+EduBridgeAI
+│
+├── frontend
+├── backend
+├── screenshots
+└── README.md
+```
+
+---
+
+# ⚙️ Installation
+
+Clone the repository
+
+```bash
+git clone https://github.com/sakchamkumar/EduBridgeAI.git
+```
+
+Install dependencies
+
+```bash
+npm install
+```
+
+Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Backend
+
+```bash
+cd backend
+npm install
+npm start
+```
+
+---
+
+# 👨‍💻 Developer
+
+**Sakcham Kumar**
+
+Computer Science Student
+
+AI • Machine Learning • Full Stack Development
+
+GitHub:
+
+https://github.com/sakchamkumar
+
+---
+
+# ⭐ If you like this project
+
+Please consider giving it a Star ⭐
+
+It helps the project reach more students.
