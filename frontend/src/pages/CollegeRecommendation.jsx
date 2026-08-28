@@ -43,7 +43,7 @@ import {
 import AILoader from "../components/ui/AILoader";
 import Sidebar from "../components/sidebar/Sidebar";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/Button";
 
 import { exportPDF } from "../utils/exportPDF";
 

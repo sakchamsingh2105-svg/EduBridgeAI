@@ -9,7 +9,7 @@ import {
   deleteEssay,
 } from "../services/essayService";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/Button";
 import Sidebar from "../components/sidebar/Sidebar";
 
 // ============================================================

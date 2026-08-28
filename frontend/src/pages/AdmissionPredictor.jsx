@@ -17,7 +17,7 @@ import { createNotification } from "../services/notificationService";
 
 import API_BASE_URL from "../config";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/Button";
 import LoadingSpinner from "../components/ui/LoadingSpinner";
 import AILoader from "../components/ui/AILoader";
 import Sidebar from "../components/sidebar/Sidebar";

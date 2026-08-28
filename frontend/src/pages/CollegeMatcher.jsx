@@ -7,7 +7,7 @@ import { auth } from "../firebase";
 
 import InputField from "../components/ui/InputField";
 import Textarea from "../components/ui/Textarea";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/Button";
 
 import { saveUniversity } from "../services/universityService";
 

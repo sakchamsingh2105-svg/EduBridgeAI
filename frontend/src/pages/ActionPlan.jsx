@@ -15,7 +15,7 @@ import { saveActionPlan } from "../services/actionPlanService";
 
 import API_BASE_URL from "../config";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/Button";
 
 // SIDEBAR
 import Sidebar from "../components/sidebar/Sidebar";
