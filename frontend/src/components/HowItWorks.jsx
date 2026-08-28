@@ -1,78 +1,166 @@
+import { motion } from "framer-motion";
+import {
+  UserRound,
+  BrainCircuit,
+  BarChart3,
+  GraduationCap,
+  ArrowDown,
+} from "lucide-react";
+
+const steps = [
+  {
+    icon: UserRound,
+    title: "Create Your Profile",
+    description:
+      "Add your academics, SAT score, extracurriculars, achievements, and dream universities.",
+    color: "from-cyan-500 to-blue-600",
+  },
+  {
+    icon: BrainCircuit,
+    title: "AI Reviews Everything",
+    description:
+      "Improve essays, optimize resumes, discover scholarships, and prepare for interviews using AI.",
+    color: "from-violet-500 to-indigo-600",
+  },
+  {
+    icon: BarChart3,
+    title: "Track Your Progress",
+    description:
+      "Monitor admission readiness, application progress, deadlines, and AI recommendations.",
+    color: "from-blue-500 to-cyan-500",
+  },
+  {
+    icon: GraduationCap,
+    title: "Get Into Your Dream University",
+    description:
+      "Submit stronger applications with confidence using personalized AI guidance.",
+    color: "from-emerald-500 to-teal-500",
+  },
+];
+
 export default function HowItWorks() {
-  const steps = [
-    {
-      icon: "👤",
-      title: "Create Your Profile",
-      description:
-        "Enter your academic details, SAT score, extracurricular activities, and dream universities.",
-    },
-    {
-      icon: "🤖",
-      title: "Use AI Tools",
-      description:
-        "Analyze essays, improve your resume, compare universities, find scholarships, and practice interviews.",
-    },
-    {
-      icon: "📊",
-      title: "Track Progress",
-      description:
-        "Monitor your admission readiness score, application progress, deadlines, and weekly activity.",
-    },
-    {
-      icon: "🎓",
-      title: "Apply with Confidence",
-      description:
-        "Receive personalized recommendations and submit stronger applications to your dream universities.",
-    },
-  ];
-
   return (
-    <section className="bg-slate-100 py-24">
+    <section className="bg-slate-950 py-32">
 
-      <div className="max-w-7xl mx-auto px-6">
+      <div className="mx-auto max-w-7xl px-8">
 
-        <div className="text-center mb-20">
+        {/* Heading */}
 
-          <h2 className="text-5xl font-bold">
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: .6 }}
+          viewport={{ once: true }}
+          className="text-center"
+        >
+          <h2 className="text-5xl font-black text-white">
             How EduBridgeAI Works
           </h2>
 
-          <p className="text-gray-600 text-xl mt-5 max-w-3xl mx-auto">
-            Four simple steps to build a stronger college application using AI.
+          <p className="mx-auto mt-6 max-w-3xl text-xl leading-9 text-slate-400">
+            Four simple steps to transform your university application using
+            powerful AI tools.
           </p>
 
-        </div>
+        </motion.div>
 
-        <div className="grid lg:grid-cols-4 md:grid-cols-2 gap-8">
+        {/* Timeline */}
 
-          {steps.map((step, index) => (
+        <div className="relative mt-24">
 
-            <div
-              key={index}
-              className="bg-white rounded-3xl shadow-xl p-8 text-center hover:-translate-y-2 hover:shadow-2xl transition duration-300"
-            >
+          <div className="absolute left-1/2 top-0 hidden h-full w-[2px] -translate-x-1/2 bg-gradient-to-b from-cyan-500 via-blue-500 to-violet-600 lg:block" />
 
-              <div className="w-20 h-20 rounded-full bg-blue-100 flex items-center justify-center text-4xl mx-auto">
+          <div className="space-y-20">
 
-                {step.icon}
+            {steps.map((step, index) => {
 
-              </div>
+              const Icon = step.icon;
 
-              <h3 className="text-2xl font-bold mt-8">
+              return (
+                <motion.div
+                  key={step.title}
+                  initial={{
+                    opacity: 0,
+                    x: index % 2 === 0 ? -60 : 60,
+                  }}
+                  whileInView={{
+                    opacity: 1,
+                    x: 0,
+                  }}
+                  transition={{
+                    duration: .6,
+                  }}
+                  viewport={{ once: true }}
+                  className={`flex flex-col items-center gap-10 lg:flex-row ${
+                    index % 2 === 1
+                      ? "lg:flex-row-reverse"
+                      : ""
+                  }`}
+                >
 
-                {step.title}
+                  {/* Card */}
 
-              </h3>
+                  <motion.div
+                    whileHover={{
+                      y: -8,
+                    }}
+                    className="w-full rounded-3xl border border-white/10 bg-white/5 p-8 backdrop-blur-xl lg:w-[45%]"
+                  >
 
-              <p className="text-gray-600 mt-5 leading-8">
+                    <div
+                      className={`mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-r ${step.color}`}
+                    >
+                      <Icon
+                        size={30}
+                        className="text-white"
+                      />
+                    </div>
 
-                {step.description}
+                    <h3 className="text-3xl font-bold text-white">
+                      {step.title}
+                    </h3>
 
-              </p>
+                    <p className="mt-5 leading-8 text-slate-400">
+                      {step.description}
+                    </p>
 
-            </div>
+                  </motion.div>
 
-          ))}
+                  {/* Center Circle */}
+
+                  <div className="relative z-10 hidden lg:flex">
+
+                    <div
+                      className={`flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-r ${step.color} shadow-[0_0_40px_rgba(37,99,235,.4)]`}
+                    >
+                      <span className="text-2xl font-black text-white">
+                        {index + 1}
+                      </span>
+                    </div>
+
+                  </div>
+
+                  {/* Empty Side */}
+
+                  <div className="hidden lg:block lg:w-[45%]" />
+
+                  {/* Mobile Arrow */}
+
+                  {index !== steps.length - 1 && (
+                    <div className="lg:hidden">
+                      <ArrowDown
+                        size={32}
+                        className="text-cyan-400"
+                      />
+                    </div>
+                  )}
+
+                </motion.div>
+              );
+
+            })}
+
+          </div>
 
         </div>
 

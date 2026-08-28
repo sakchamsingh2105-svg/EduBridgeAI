@@ -1,81 +1,192 @@
 import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Plus,
+  Minus,
+  HelpCircle,
+} from "lucide-react";
+
+const faqs = [
+  {
+    question: "What is EduBridgeAI?",
+    answer:
+      "EduBridgeAI is an AI-powered college admissions platform that helps students review essays, optimize resumes, discover scholarships, compare universities, prepare for interviews, and track every stage of the application journey.",
+  },
+  {
+    question: "Is EduBridgeAI free?",
+    answer:
+      "Yes. Core AI tools are completely free. Premium features and advanced analytics may be introduced in future versions.",
+  },
+  {
+    question: "Which universities are supported?",
+    answer:
+      "EduBridgeAI primarily focuses on US universities including Ivy League schools, Top 100 institutions, and many international universities.",
+  },
+  {
+    question: "How accurate are the AI recommendations?",
+    answer:
+      "Recommendations are generated using your academic profile, extracurriculars, and AI analysis. They are designed to guide your decisions but should always be combined with official university information.",
+  },
+  {
+    question: "Can EduBridgeAI guarantee admission?",
+    answer:
+      "No. Admission decisions depend on universities. EduBridgeAI strengthens your application and improves your preparation but cannot guarantee admission.",
+  },
+];
 
 export default function FAQ() {
-  const faqs = [
-    {
-      question: "What is EduBridgeAI?",
-      answer:
-        "EduBridgeAI is an AI-powered college admission platform that helps students improve essays, analyze resumes, compare universities, discover scholarships, prepare for interviews, and track admission progress.",
-    },
-    {
-      question: "Is EduBridgeAI free?",
-      answer:
-        "Yes. Core features are available for free, with additional premium features planned for future releases.",
-    },
-    {
-      question: "Which universities does EduBridgeAI support?",
-      answer:
-        "The platform is designed primarily for US universities, including Ivy League, Top 50 universities, and many other institutions worldwide.",
-    },
-    {
-      question: "How accurate are the AI recommendations?",
-      answer:
-        "Recommendations are generated using your academic profile and AI analysis. They are intended to guide your decisions but should be considered alongside official university information.",
-    },
-    {
-      question: "Can EduBridgeAI guarantee admission?",
-      answer:
-        "No. Admissions decisions depend on many factors. EduBridgeAI helps strengthen your application and improve your preparation, but it cannot guarantee admission.",
-    },
-  ];
-
-  const [open, setOpen] = useState(null);
+  const [open, setOpen] = useState(0);
 
   return (
-    <section className="py-24 bg-slate-100 dark:bg-slate-900">
-      <div className="max-w-5xl mx-auto px-6">
+    <section className="bg-slate-950 py-32">
 
-        <div className="text-center mb-16">
-          <h2 className="text-5xl font-bold text-slate-900 dark:text-white">
+      <div className="mx-auto max-w-5xl px-8">
+
+        {/* Heading */}
+
+        <motion.div
+          initial={{
+            opacity: 0,
+            y: 30,
+          }}
+          whileInView={{
+            opacity: 1,
+            y: 0,
+          }}
+          transition={{
+            duration: .6,
+          }}
+          viewport={{ once: true }}
+          className="text-center"
+        >
+
+          <div className="mb-6 flex justify-center">
+
+            <div className="rounded-full bg-cyan-500/10 p-4">
+
+              <HelpCircle
+                className="text-cyan-400"
+                size={34}
+              />
+
+            </div>
+
+          </div>
+
+          <h2 className="text-5xl font-black text-white">
+
             Frequently Asked Questions
+
           </h2>
 
-          <p className="text-xl text-slate-600 dark:text-slate-300 mt-4">
-            Everything you need to know about EduBridgeAI.
-          </p>
-        </div>
+          <p className="mt-6 text-xl leading-9 text-slate-400">
 
-        <div className="space-y-5">
+            Everything you need to know about EduBridgeAI.
+
+          </p>
+
+        </motion.div>
+
+        {/* FAQ */}
+
+        <div className="mt-20 space-y-6">
+
           {faqs.map((faq, index) => (
-            <div
-              key={index}
-              className="bg-white dark:bg-slate-800 rounded-2xl shadow-lg overflow-hidden"
+
+            <motion.div
+              key={faq.question}
+              initial={{
+                opacity: 0,
+                y: 30,
+              }}
+              whileInView={{
+                opacity: 1,
+                y: 0,
+              }}
+              transition={{
+                delay: index * .08,
+              }}
+              viewport={{ once: true }}
+              className="overflow-hidden rounded-3xl border border-white/10 bg-white/5 backdrop-blur-xl"
             >
+
               <button
                 onClick={() =>
                   setOpen(open === index ? null : index)
                 }
-                className="w-full flex justify-between items-center px-8 py-6 text-left"
+                className="flex w-full items-center justify-between px-8 py-7 text-left"
               >
-                <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+
+                <h3 className="text-xl font-bold text-white">
+
                   {faq.question}
+
                 </h3>
 
-                <span className="text-3xl text-blue-600">
-                  {open === index ? "−" : "+"}
-                </span>
+                <div className="rounded-xl bg-white/10 p-2">
+
+                  {open === index ? (
+
+                    <Minus
+                      size={20}
+                      className="text-cyan-400"
+                    />
+
+                  ) : (
+
+                    <Plus
+                      size={20}
+                      className="text-cyan-400"
+                    />
+
+                  )}
+
+                </div>
+
               </button>
 
-              {open === index && (
-                <div className="px-8 pb-6 leading-8 text-slate-700 dark:text-slate-300">
-                  {faq.answer}
-                </div>
-              )}
-            </div>
+              <AnimatePresence>
+
+                {open === index && (
+
+                  <motion.div
+                    initial={{
+                      height: 0,
+                      opacity: 0,
+                    }}
+                    animate={{
+                      height: "auto",
+                      opacity: 1,
+                    }}
+                    exit={{
+                      height: 0,
+                      opacity: 0,
+                    }}
+                    transition={{
+                      duration: .3,
+                    }}
+                  >
+
+                    <div className="border-t border-white/10 px-8 py-6 leading-8 text-slate-400">
+
+                      {faq.answer}
+
+                    </div>
+
+                  </motion.div>
+
+                )}
+
+              </AnimatePresence>
+
+            </motion.div>
+
           ))}
+
         </div>
 
       </div>
+
     </section>
   );
 }

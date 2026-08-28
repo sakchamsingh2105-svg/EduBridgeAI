@@ -1,77 +1,115 @@
 import {
-  LineChart,
-  Line,
+  ResponsiveContainer,
+  AreaChart,
+  Area,
   XAxis,
   YAxis,
-  CartesianGrid,
   Tooltip,
-  ResponsiveContainer,
+  CartesianGrid,
 } from "recharts";
 
 export default function EssayTrendChart({ essays }) {
-  const data = essays.map((essay, index) => ({
-    review: index + 1,
-    score: Number(essay.score || essay.overallScore || 0),
-  }));
+  const data =
+    essays?.length > 0
+      ? essays.map((essay, index) => ({
+          name: `Essay ${index + 1}`,
+          score: essay.score || 75,
+        }))
+      : [
+          { name: "Essay 1", score: 65 },
+          { name: "Essay 2", score: 72 },
+          { name: "Essay 3", score: 80 },
+          { name: "Essay 4", score: 86 },
+          { name: "Essay 5", score: 91 },
+        ];
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-lg p-6 transition-colors">
+    <div className="h-[360px] w-full">
 
-      <h2 className="text-2xl font-bold mb-6 text-slate-900 dark:text-white">
-        📝 Essay Progress
-      </h2>
+      <ResponsiveContainer width="100%" height="100%">
 
-      <ResponsiveContainer width="100%" height={300}>
-        <LineChart data={data}>
+        <AreaChart
+          data={data}
+          margin={{
+            top: 20,
+            right: 20,
+            left: 0,
+            bottom: 0,
+          }}
+        >
+
+          <defs>
+
+            <linearGradient
+              id="essayGradient"
+              x1="0"
+              y1="0"
+              x2="0"
+              y2="1"
+            >
+
+              <stop
+                offset="0%"
+                stopColor="#2563eb"
+                stopOpacity={0.9}
+              />
+
+              <stop
+                offset="100%"
+                stopColor="#06b6d4"
+                stopOpacity={0}
+              />
+
+            </linearGradient>
+
+          </defs>
 
           <CartesianGrid
             strokeDasharray="3 3"
-            stroke="#475569"
+            stroke="#CBD5E1"
+            opacity={0.25}
           />
 
           <XAxis
-            dataKey="review"
-            stroke="#94A3B8"
-            tick={{ fill: "#94A3B8" }}
+            dataKey="name"
+            tick={{
+              fill: "#64748B",
+              fontSize: 12,
+            }}
+            tickLine={false}
+            axisLine={false}
           />
 
           <YAxis
-            domain={[0, 10]}
-            stroke="#94A3B8"
-            tick={{ fill: "#94A3B8" }}
+            domain={[0, 100]}
+            tick={{
+              fill: "#64748B",
+              fontSize: 12,
+            }}
+            tickLine={false}
+            axisLine={false}
           />
 
           <Tooltip
             contentStyle={{
-              backgroundColor: "#0F172A",
-              border: "1px solid #334155",
-              borderRadius: "12px",
-              color: "#fff",
-            }}
-            labelStyle={{
-              color: "#fff",
-            }}
-            itemStyle={{
-              color: "#60A5FA",
+              borderRadius: "16px",
+              border: "none",
+              boxShadow:
+                "0 10px 40px rgba(0,0,0,.15)",
             }}
           />
 
-          <Line
+          <Area
             type="monotone"
             dataKey="score"
-            stroke="#3B82F6"
+            stroke="#2563eb"
             strokeWidth={4}
-            dot={{
-              r: 6,
-              fill: "#3B82F6",
-            }}
-            activeDot={{
-              r: 8,
-              fill: "#2563EB",
-            }}
+            fill="url(#essayGradient)"
+            animationDuration={1800}
           />
 
-        </LineChart>
+        </AreaChart>
+
       </ResponsiveContainer>
 
     </div>

@@ -26,6 +26,8 @@ import RecommendationDetails from "./pages/RecommendationDetails";
 import ScholarshipFinder from "./pages/ScholarshipFinder";
 
 import ActionPlan from "./pages/ActionPlan";
+import ActionPlanHistory from "./pages/ActionPlanHistory";
+
 import AdmissionAnalytics from "./pages/AdmissionAnalytics";
 import AdmissionPredictor from "./pages/AdmissionPredictor";
 
@@ -35,8 +37,10 @@ import SavedUniversities from "./pages/SavedUniversities";
 import ApplicationTracker from "./pages/ApplicationTracker";
 
 import InterviewCoach from "./pages/InterviewCoach";
+import VoiceInterview from "./pages/VoiceInterview";
 import InterviewHistory from "./pages/InterviewHistory";
 import InterviewDetails from "./pages/InterviewDetails";
+import InterviewReport from "./pages/InterviewReport";
 
 import UniversityCompare from "./pages/UniversityCompare";
 import UniversityComparisonHistory from "./pages/UniversityComparisonHistory";
@@ -44,17 +48,39 @@ import UniversityComparisonDetails from "./pages/UniversityComparisonDetails";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 
+
 export default function App() {
+
   return (
+
     <Routes>
 
-      {/* Public Routes */}
 
-      <Route path="/" element={<Home />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/signup" element={<Signup />} />
+      {/* ================= PUBLIC ================= */}
 
-      {/* Dashboard */}
+
+      <Route
+        path="/"
+        element={<Home />}
+      />
+
+
+      <Route
+        path="/login"
+        element={<Login />}
+      />
+
+
+      <Route
+        path="/signup"
+        element={<Signup />}
+      />
+
+
+
+
+      {/* ================= DASHBOARD ================= */}
+
 
       <Route
         path="/dashboard"
@@ -65,6 +91,8 @@ export default function App() {
         }
       />
 
+
+
       <Route
         path="/settings"
         element={
@@ -73,6 +101,8 @@ export default function App() {
           </ProtectedRoute>
         }
       />
+
+
 
       <Route
         path="/notifications"
@@ -83,7 +113,11 @@ export default function App() {
         }
       />
 
-      {/* AI Teacher */}
+
+
+
+      {/* ================= AI MENTOR ================= */}
+
 
       <Route
         path="/chat"
@@ -94,7 +128,11 @@ export default function App() {
         }
       />
 
-      {/* Essay */}
+
+
+
+      {/* ================= ESSAYS ================= */}
+
 
       <Route
         path="/essay-reviewer"
@@ -105,6 +143,7 @@ export default function App() {
         }
       />
 
+
       <Route
         path="/essay-history"
         element={
@@ -113,6 +152,7 @@ export default function App() {
           </ProtectedRoute>
         }
       />
+
 
       <Route
         path="/essay/:id"
@@ -123,7 +163,12 @@ export default function App() {
         }
       />
 
-      {/* Resume */}
+
+
+
+
+      {/* ================= RESUME ================= */}
+
 
       <Route
         path="/resume"
@@ -134,6 +179,7 @@ export default function App() {
         }
       />
 
+
       <Route
         path="/history"
         element={
@@ -142,6 +188,7 @@ export default function App() {
           </ProtectedRoute>
         }
       />
+
 
       <Route
         path="/resume/:id"
@@ -152,7 +199,12 @@ export default function App() {
         }
       />
 
-      {/* College */}
+
+
+
+
+      {/* ================= COLLEGE ================= */}
+
 
       <Route
         path="/college-matcher"
@@ -163,6 +215,7 @@ export default function App() {
         }
       />
 
+
       <Route
         path="/college-recommendation"
         element={
@@ -171,6 +224,7 @@ export default function App() {
           </ProtectedRoute>
         }
       />
+
 
       <Route
         path="/recommendations"
@@ -181,6 +235,7 @@ export default function App() {
         }
       />
 
+
       <Route
         path="/recommendation/:id"
         element={
@@ -190,7 +245,12 @@ export default function App() {
         }
       />
 
-      {/* Scholarship */}
+
+
+
+
+      {/* ================= SCHOLARSHIP ================= */}
+
 
       <Route
         path="/scholarships"
@@ -201,7 +261,12 @@ export default function App() {
         }
       />
 
-      {/* Admission */}
+
+
+
+
+      {/* ================= ADMISSION TOOLS ================= */}
+
 
       <Route
         path="/admission-predictor"
@@ -212,6 +277,7 @@ export default function App() {
         }
       />
 
+
       <Route
         path="/admission-analytics"
         element={
@@ -220,6 +286,8 @@ export default function App() {
           </ProtectedRoute>
         }
       />
+
+
 
       <Route
         path="/action-plan"
@@ -230,6 +298,19 @@ export default function App() {
         }
       />
 
+
+
+      <Route
+        path="/action-plan-history"
+        element={
+          <ProtectedRoute>
+            <ActionPlanHistory />
+          </ProtectedRoute>
+        }
+      />
+
+
+
       <Route
         path="/application-tracker"
         element={
@@ -239,7 +320,12 @@ export default function App() {
         }
       />
 
-      {/* Profile */}
+
+
+
+
+      {/* ================= PROFILE ================= */}
+
 
       <Route
         path="/profile"
@@ -250,6 +336,7 @@ export default function App() {
         }
       />
 
+
       <Route
         path="/saved-universities"
         element={
@@ -259,7 +346,12 @@ export default function App() {
         }
       />
 
-      {/* Interview */}
+
+
+
+
+      {/* ================= INTERVIEW ================= */}
+
 
       <Route
         path="/interview-coach"
@@ -270,6 +362,17 @@ export default function App() {
         }
       />
 
+
+      <Route
+        path="/voice-interview"
+        element={
+          <ProtectedRoute>
+            <VoiceInterview />
+          </ProtectedRoute>
+        }
+      />
+
+
       <Route
         path="/interview-history"
         element={
@@ -278,6 +381,17 @@ export default function App() {
           </ProtectedRoute>
         }
       />
+
+
+      <Route
+        path="/interview-report/:id"
+        element={
+          <ProtectedRoute>
+            <InterviewReport />
+          </ProtectedRoute>
+        }
+      />
+
 
       <Route
         path="/interview/:id"
@@ -288,7 +402,12 @@ export default function App() {
         }
       />
 
-      {/* University Compare */}
+
+
+
+
+      {/* ================= UNIVERSITY COMPARISON ================= */}
+
 
       <Route
         path="/university-compare"
@@ -299,6 +418,7 @@ export default function App() {
         }
       />
 
+
       <Route
         path="/university-comparison-history"
         element={
@@ -307,6 +427,7 @@ export default function App() {
           </ProtectedRoute>
         }
       />
+
 
       <Route
         path="/university-comparison/:id"
@@ -317,8 +438,21 @@ export default function App() {
         }
       />
 
-      <Route path="*" element={<NotFound />} />
+
+
+
+
+      {/* ================= 404 ================= */}
+
+
+      <Route
+        path="*"
+        element={<NotFound />}
+      />
+
 
     </Routes>
+
   );
+
 }

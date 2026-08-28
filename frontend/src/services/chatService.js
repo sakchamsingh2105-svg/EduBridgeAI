@@ -2,33 +2,88 @@ import {
   collection,
   addDoc,
   getDocs,
-  orderBy,
   query,
+  orderBy,
   serverTimestamp,
 } from "firebase/firestore";
 
 import { db } from "../firebase";
 
-export async function saveMessage(uid, message) {
-  await addDoc(
-    collection(db, "users", uid, "chatHistory"),
-    {
-      ...message,
-      createdAt: serverTimestamp(),
-    }
-  );
+// ============================================================
+// SAVE CHAT MESSAGE
+// ============================================================
+
+export async function saveMessage(
+  userId,
+  message
+) {
+  if (!userId || !message) {
+    return;
+  }
+
+  try {
+    await addDoc(
+      collection(
+        db,
+        "users",
+        userId,
+        "chatMessages"
+      ),
+      {
+        sender: message.sender,
+        text: message.text,
+        createdAt: serverTimestamp(),
+      }
+    );
+  } catch (error) {
+    console.error(
+      "Failed to save chat message:",
+      error
+    );
+
+    throw error;
+  }
 }
 
-export async function getChatHistory(uid) {
-  const q = query(
-    collection(db, "users", uid, "chatHistory"),
-    orderBy("createdAt", "asc")
-  );
+// ============================================================
+// GET CHAT HISTORY
+// ============================================================
 
-  const snapshot = await getDocs(q);
+export async function getChatHistory(
+  userId
+) {
+  if (!userId) {
+    return [];
+  }
 
-  return snapshot.docs.map((doc) => ({
-    id: doc.id,
-    ...doc.data(),
-  }));
+  try {
+    const messagesRef = collection(
+      db,
+      "users",
+      userId,
+      "chatMessages"
+    );
+
+    const messagesQuery = query(
+      messagesRef,
+      orderBy("createdAt", "asc")
+    );
+
+    const snapshot =
+      await getDocs(messagesQuery);
+
+    return snapshot.docs.map((doc) => ({
+      id: doc.id,
+      sender: doc.data().sender,
+      text: doc.data().text,
+    }));
+
+  } catch (error) {
+    console.error(
+      "Failed to load chat history:",
+      error
+    );
+
+    return [];
+  }
 }

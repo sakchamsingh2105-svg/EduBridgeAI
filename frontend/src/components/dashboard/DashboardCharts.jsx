@@ -1,3 +1,5 @@
+import AnalyticsSummary from "../charts/AnalyticsSummary";
+
 import EssayTrendChart from "../charts/EssayTrendChart";
 import ResumeTrendChart from "../charts/ResumeTrendChart";
 import ApplicationTrendChart from "../charts/ApplicationTrendChart";
@@ -11,73 +13,121 @@ export default function DashboardCharts({
   admissionScore,
 }) {
   return (
-    <section className="space-y-10">
+    <section className="mb-16 w-full min-w-0">
 
-      {/* Resume */}
+      {/* =====================================================
+          HEADING
+      ====================================================== */}
 
-      <ChartCard title="📄 Resume Improvement">
+      <div className="mb-10">
+        <h2 className="text-4xl font-black text-slate-900 dark:text-white">
+          📊 Analytics Dashboard
+        </h2>
 
-        <ResumeTrendChart
-          resumes={analytics.resumes}
-        />
+        <p className="mt-3 text-lg text-slate-500 dark:text-slate-400">
+          AI powered insights into your admission journey.
+        </p>
+      </div>
 
-      </ChartCard>
+      {/* =====================================================
+          EXECUTIVE SUMMARY
+      ====================================================== */}
 
-      {/* Essay */}
+      <div className="w-full min-w-0">
+        <AnalyticsSummary />
+      </div>
 
-      <ChartCard title="📝 Essay Review Progress">
+      {/* =====================================================
+          CHARTS
+      ====================================================== */}
 
-        <EssayTrendChart
-          essays={analytics.essays}
-        />
+      <div className="mt-12 space-y-10 w-full min-w-0">
 
-      </ChartCard>
+        {/* =================================================
+            FIRST ROW
+        ================================================== */}
 
-      {/* Grid */}
+        <div className="grid w-full min-w-0 grid-cols-1 xl:grid-cols-2 gap-8">
 
-      <div className="grid gap-8 lg:grid-cols-2">
+          {/* Admission Readiness */}
 
-        <ChartCard title="📚 Application Status">
+          <ChartCard title="🎯 Admission Readiness">
+            <div className="w-full min-w-0 overflow-hidden">
+              <AdmissionScoreChart
+                score={admissionScore}
+              />
+            </div>
+          </ChartCard>
 
-          <ApplicationTrendChart
-            applications={dashboard.applications}
-          />
+          {/* Application Status */}
 
+          <ChartCard title="📚 Application Status">
+            <div className="w-full min-w-0 overflow-hidden">
+              <ApplicationTrendChart
+                applications={dashboard.applications}
+              />
+            </div>
+          </ChartCard>
+
+        </div>
+
+        {/* =================================================
+            ESSAY
+        ================================================== */}
+
+        <ChartCard title="📝 Essay Review Progress">
+          <div className="w-full min-w-0 overflow-hidden">
+            <EssayTrendChart
+              essays={analytics.essays}
+            />
+          </div>
         </ChartCard>
 
+        {/* =================================================
+            RESUME
+        ================================================== */}
+
+        <ChartCard title="📄 Resume Improvement">
+          <div className="w-full min-w-0 overflow-hidden">
+            <ResumeTrendChart
+              resumes={analytics.resumes}
+            />
+          </div>
+        </ChartCard>
+
+        {/* =================================================
+            WEEKLY ACTIVITY
+        ================================================== */}
+
+        <ChartCard title="📅 Weekly Activity">
+          <div className="w-full min-w-0 overflow-hidden">
+            <WeeklyActivityChart
+              analytics={analytics}
+            />
+          </div>
+        </ChartCard>
+
+        {/* =================================================
+            INTERVIEW
+        ================================================== */}
+
         <ChartCard title="🎤 Interview Performance">
-
-          <InterviewTrendChart
-            interviews={analytics.interviews}
-          />
-
+          <div className="w-full min-w-0 overflow-hidden">
+            <InterviewTrendChart
+              interviews={analytics.interviews}
+            />
+          </div>
         </ChartCard>
 
       </div>
-
-      {/* Weekly */}
-
-      <ChartCard title="📅 Weekly Activity">
-
-        <WeeklyActivityChart
-          analytics={analytics}
-        />
-
-      </ChartCard>
-
-      {/* Admission Score */}
-
-      <ChartCard title="🎯 Admission Readiness">
-
-        <AdmissionScoreChart
-          score={admissionScore}
-        />
-
-      </ChartCard>
-
     </section>
   );
 }
+
+
+/* ============================================================
+   CHART CARD
+============================================================ */
 
 function ChartCard({
   title,
@@ -86,28 +136,70 @@ function ChartCard({
   return (
     <div
       className="
-        rounded-3xl
-        bg-white
-        dark:bg-slate-900
+        relative
+        w-full
+        min-w-0
+        overflow-hidden
+
+        rounded-[30px]
+
         border
         border-slate-200
         dark:border-slate-800
-        shadow-lg
-        p-8
+
+        bg-white
+        dark:bg-slate-900
+
+        p-6
+        sm:p-8
+
+        shadow-xl
+        hover:shadow-2xl
+
         transition-all
         duration-300
-        hover:shadow-2xl
       "
     >
 
-      <h2 className="mb-8 text-2xl font-bold text-slate-900 dark:text-white">
+      {/* Decorative Background */}
 
-        {title}
+      <div
+        className="
+          pointer-events-none
+          absolute
+          right-0
+          top-0
+          h-32
+          w-32
+          rounded-full
+          bg-blue-500/5
+          blur-3xl
+        "
+      />
 
-      </h2>
+      {/* Content */}
 
-      {children}
+      <div className="relative w-full min-w-0">
 
+        <h2
+          className="
+            mb-8
+            text-xl
+            sm:text-2xl
+            font-bold
+            text-slate-900
+            dark:text-white
+            break-words
+          "
+        >
+          {title}
+        </h2>
+
+        <div className="w-full min-w-0 max-w-full overflow-hidden">
+          {children}
+        </div>
+
+      </div>
     </div>
   );
 }

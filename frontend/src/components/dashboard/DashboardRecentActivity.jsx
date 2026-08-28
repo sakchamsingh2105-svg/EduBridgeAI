@@ -4,35 +4,45 @@ export default function DashboardRecentActivity({ dashboard }) {
   const activities = [
     {
       icon: "📝",
-      title: `${dashboard.totalEssays} Essay Reviews Completed`,
-      subtitle: "AI Essay Reviewer",
+      title: "Essay Reviews",
+      subtitle: `${dashboard.totalEssays} AI essay review(s) completed`,
+      color: "blue",
+      time: "Today",
     },
     {
       icon: "📄",
-      title: `${dashboard.totalResumeReviews} Resume Reviews`,
-      subtitle: "Resume Analyzer",
+      title: "Resume Analysis",
+      subtitle: `${dashboard.totalResumeReviews} resume review(s) generated`,
+      color: "green",
+      time: "Today",
     },
     {
       icon: "🎓",
-      title: `${dashboard.totalApplications} Universities Added`,
-      subtitle: "Application Tracker",
+      title: "Universities Added",
+      subtitle: `${dashboard.totalApplications} universities in your tracker`,
+      color: "purple",
+      time: "Yesterday",
     },
     {
       icon: "🚀",
-      title: `${dashboard.submittedApplications} Applications Submitted`,
-      subtitle: "Admission Progress",
+      title: "Applications Submitted",
+      subtitle: `${dashboard.submittedApplications} application(s) submitted`,
+      color: "orange",
+      time: "This Week",
     },
     {
       icon: "🎤",
-      title: `${dashboard.totalInterviews} Interview Sessions`,
-      subtitle: "AI Interview Coach",
+      title: "Interview Practice",
+      subtitle: `${dashboard.totalInterviews} AI interview session(s) completed`,
+      color: "red",
+      time: "This Week",
     },
   ];
 
   return (
-    <section className="mb-14">
+    <section className="mb-16">
 
-      <div className="flex justify-between items-center mb-8">
+      <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 mb-8">
 
         <div>
 
@@ -41,25 +51,38 @@ export default function DashboardRecentActivity({ dashboard }) {
           </h2>
 
           <p className="mt-2 text-slate-500 dark:text-slate-400">
-            Everything you've accomplished recently.
+            Everything you've accomplished on EduBridgeAI recently.
           </p>
 
         </div>
 
-        <span className="text-slate-500 dark:text-slate-400">
+        <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-5 py-2 text-sm font-semibold text-slate-600 dark:text-slate-300">
           Last 30 Days
         </span>
 
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-lg">
+      <div
+        className="
+          rounded-3xl
+          border
+          border-slate-200
+          dark:border-slate-800
+          bg-white
+          dark:bg-slate-900
+          shadow-xl
+          overflow-hidden
+        "
+      >
 
         {activities.map((activity, index) => (
+
           <ActivityItem
             key={index}
             {...activity}
             last={index === activities.length - 1}
           />
+
         ))}
 
       </div>

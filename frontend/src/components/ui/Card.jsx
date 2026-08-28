@@ -1,22 +1,21 @@
+import clsx from "clsx";
+
 export default function Card({
   children,
-  className = "",
+  className,
 }) {
   return (
     <div
-      className={`
-        rounded-3xl
-        border
-        border-slate-200
-        dark:border-slate-800
-        bg-white
-        dark:bg-slate-900
-        shadow-lg
-        hover:shadow-xl
-        transition-all
-        duration-300
-        ${className}
-      `}
+      className={clsx(
+        "rounded-3xl",
+        "border border-white/10",
+        "bg-white/5",
+        "backdrop-blur-xl",
+        "shadow-2xl",
+        "transition-all duration-300",
+        "hover:-translate-y-1",
+        className
+      )}
     >
       {children}
     </div>

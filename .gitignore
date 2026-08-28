@@ -3,4 +3,16 @@ node_modules/
 .env.local
 dist/
 build/
-Backend/uploads/
+
+# Local Firebase / deployment files
+frontend/.firebase/
+
+# Uploaded/generated files
+backend/uploads/
+
+# Local archive/backup files
+frontend/src.zip
+frontend/src/components.zip
+frontend/src/components/interview.zip
+frontend/src/components/interview (2).zip
+frontend/src/pages.zip

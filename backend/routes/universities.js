@@ -1,11 +1,7 @@
 const express = require("express");
 const router = express.Router();
 
-const { GoogleGenAI } = require("@google/genai");
-
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-});
+const generateWithRetry = require("../utils/gemini");
 
 router.post("/", async (req, res) => {
   try {

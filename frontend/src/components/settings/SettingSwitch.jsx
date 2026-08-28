@@ -6,12 +6,8 @@ export default function SettingSwitch({
   disabled = false,
 }) {
   return (
-    <div className="flex items-center justify-between py-5 border-b border-slate-200 dark:border-slate-700 last:border-b-0">
-
-      {/* Left */}
-
-      <div className="pr-6">
-
+    <div className="flex items-center justify-between gap-6 py-5">
+      <div className="flex-1 pr-6">
         <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
           {title}
         </h3>
@@ -21,17 +17,18 @@ export default function SettingSwitch({
             {description}
           </p>
         )}
-
       </div>
-
-      {/* Switch */}
 
       <button
         type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-label={title}
         onClick={onChange}
         disabled={disabled}
         className={`
           relative
+          shrink-0
           w-14
           h-8
           rounded-full
@@ -47,10 +44,13 @@ export default function SettingSwitch({
               ? "bg-blue-600"
               : "bg-slate-300 dark:bg-slate-600"
           }
-          ${disabled ? "opacity-50 cursor-not-allowed" : ""}
+          ${
+            disabled
+              ? "opacity-50 cursor-not-allowed"
+              : "cursor-pointer"
+          }
         `}
       >
-
         <span
           className={`
             absolute
@@ -64,12 +64,14 @@ export default function SettingSwitch({
             transition-transform
             duration-300
             ease-in-out
-            ${checked ? "translate-x-6" : ""}
+            ${
+              checked
+                ? "translate-x-6"
+                : "translate-x-0"
+            }
           `}
         />
-
       </button>
-
     </div>
   );
 }

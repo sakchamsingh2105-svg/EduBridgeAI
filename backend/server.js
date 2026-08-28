@@ -38,7 +38,7 @@ try {
   } = process.env;
 
   // ----------------------------------------------------------
-  // CHECK REQUIRED VARIABLES
+  // VALIDATE FIREBASE ENVIRONMENT VARIABLES
   // ----------------------------------------------------------
 
   if (
@@ -63,10 +63,10 @@ try {
     credential: cert({
       projectId: FIREBASE_PROJECT_ID,
       clientEmail: FIREBASE_CLIENT_EMAIL,
-      privateKey: FIREBASE_PRIVATE_KEY.replace(
-        /\\n/g,
-        "\n"
-      ),
+
+      // Render/environment variables store newline characters
+      // as \n, so convert them back to actual line breaks.
+      privateKey: FIREBASE_PRIVATE_KEY.replace(/\\n/g, "\n"),
     }),
   });
 
@@ -86,9 +86,7 @@ try {
   firebaseAdminReady = false;
 
   console.error("====================================");
-  console.error(
-    "❌ Firebase Admin Initialization Failed"
-  );
+  console.error("❌ Firebase Admin Initialization Failed");
   console.error("====================================");
 
   console.error(error.message);
@@ -103,6 +101,15 @@ try {
 const app = express();
 
 // ============================================================
+// RENDER / PROXY CONFIGURATION
+// ============================================================
+
+// Render runs the application behind a proxy.
+// This allows Express to correctly understand HTTPS requests.
+
+app.set("trust proxy", 1);
+
+// ============================================================
 // CONFIGURATION
 // ============================================================
 
@@ -112,17 +119,40 @@ const NODE_ENV =
   process.env.NODE_ENV || "development";
 
 // ============================================================
-// CORS
+// FRONTEND URL
 // ============================================================
 
 const frontendUrl =
   process.env.FRONTEND_URL || "";
 
+// ============================================================
+// CORS
+// ============================================================
+//
+// Development:
+//   If FRONTEND_URL is not configured, requests are allowed.
+//
+// Production:
+//   FRONTEND_URL must contain the deployed frontend URL.
+//
+// Example:
+//
+//   FRONTEND_URL=https://your-frontend.vercel.app
+//
+// ============================================================
+
 app.use(
   cors({
     origin: function (origin, callback) {
       // ------------------------------------------------------
-      // Allow requests without Origin
+      // Requests without an Origin header
+      // ------------------------------------------------------
+      //
+      // Useful for:
+      // - Render health checks
+      // - server-to-server requests
+      // - direct API testing
+      //
       // ------------------------------------------------------
 
       if (!origin) {
@@ -130,7 +160,7 @@ app.use(
       }
 
       // ------------------------------------------------------
-      // Local development without configured frontend
+      // Development mode
       // ------------------------------------------------------
 
       if (
@@ -141,7 +171,7 @@ app.use(
       }
 
       // ------------------------------------------------------
-      // Configured frontend
+      // Allow configured frontend
       // ------------------------------------------------------
 
       if (
@@ -154,6 +184,10 @@ app.use(
       // ------------------------------------------------------
       // Reject unknown origins
       // ------------------------------------------------------
+
+      console.warn(
+        `❌ CORS rejected origin: ${origin}`
+      );
 
       return callback(
         new Error(
@@ -248,7 +282,7 @@ app.get("/", (req, res) => {
 });
 
 // ============================================================
-// HEALTH
+// HEALTH CHECK
 // ============================================================
 
 app.get("/health", (req, res) => {
@@ -259,6 +293,8 @@ app.get("/health", (req, res) => {
 
     service:
       "EduBridgeAI API",
+
+    environment: NODE_ENV,
 
     firebaseAdmin:
       firebaseAdminReady,
@@ -454,7 +490,7 @@ app.use(
 
 app.use(
   "/scholarship-finder",
-  scholarshipFinderRoutes
+  scholarshipFinderRoute
 );
 
 app.use(
@@ -576,6 +612,26 @@ app.use(
     console.error(
       "===================================="
     );
+
+    // --------------------------------------------------------
+    // CORS ERROR
+    // --------------------------------------------------------
+
+    if (
+      error.message ===
+      "Not allowed by EduBridgeAI CORS policy."
+    ) {
+      return res.status(403).json({
+        success: false,
+
+        error:
+          "Request blocked by EduBridgeAI CORS policy.",
+      });
+    }
+
+    // --------------------------------------------------------
+    // GENERAL ERROR
+    // --------------------------------------------------------
 
     res.status(
       error.status || 500

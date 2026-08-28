@@ -75,6 +75,24 @@ export default function DashboardAITools() {
     },
 
     {
+      icon: "🎯",
+      title: "AI Admission Action Plan",
+      description:
+        "Create a personalized roadmap to improve your college admission chances.",
+      link: "/action-plan",
+      color: "from-emerald-500 to-green-600",
+    },
+
+    {
+      icon: "🗺️",
+      title: "Action Plan History",
+      description:
+        "View your previous AI admission roadmaps.",
+      link: "/action-plan-history",
+      color: "from-teal-500 to-cyan-600",
+    },
+
+    {
       icon: "🏛",
       title: "University Compare",
       description:
@@ -96,7 +114,7 @@ export default function DashboardAITools() {
       icon: "🎤",
       title: "AI Interview Coach",
       description:
-        "Practice realistic admission interviews with AI.",
+        "Practice realistic university interviews with AI using text or voice-based interview simulation.",
       link: "/interview-coach",
       color: "from-red-500 to-pink-600",
     },
@@ -114,10 +132,10 @@ export default function DashboardAITools() {
   return (
     <section className="mb-14">
 
+      {/* Header */}
       <div className="flex justify-between items-center mb-8">
 
         <div>
-
           <h2 className="text-3xl font-bold text-slate-900 dark:text-white">
             🚀 AI Tools
           </h2>
@@ -125,20 +143,18 @@ export default function DashboardAITools() {
           <p className="mt-2 text-slate-500 dark:text-slate-400">
             Everything you need for your admission journey.
           </p>
-
         </div>
 
       </div>
 
+      {/* Tools */}
       <div className="grid gap-7 md:grid-cols-2 xl:grid-cols-3">
 
         {tools.map((tool) => (
-
           <FeatureCard
             key={tool.title}
             {...tool}
           />
-
         ))}
 
       </div>

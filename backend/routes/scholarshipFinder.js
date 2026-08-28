@@ -88,13 +88,17 @@ Rules:
       console.error("JSON Parse Error:", parseError);
 
       return res.status(500).json({
-        error: "AI returned invalid JSON.",
+        error:
+          "EduBridgeAI received an unexpected response from the scholarship AI. Please try your search again.",
+        type: "INVALID_AI_RESPONSE",
       });
     }
 
     if (!Array.isArray(scholarships)) {
       return res.status(500).json({
-        error: "Unexpected AI response format.",
+        error:
+          "EduBridgeAI could not process the scholarship recommendations correctly. Please try again.",
+        type: "INVALID_AI_FORMAT",
       });
     }
 
@@ -138,13 +142,63 @@ Rules:
     });
 
     res.json(updatedScholarships);
-
   } catch (error) {
     console.error("Scholarship Finder Error:", error);
 
-    res.status(500).json({
-      error: "Failed to generate scholarships.",
-      message: error.message,
+    // ==========================================================
+    // GEMINI QUOTA / RATE LIMIT ERROR
+    // ==========================================================
+
+    if (
+      error?.status === 429 ||
+      error?.code === 429 ||
+      error?.response?.status === 429 ||
+      error?.message?.includes("RESOURCE_EXHAUSTED") ||
+      error?.message?.includes("quota")
+    ) {
+      return res.status(429).json({
+        error:
+          "Scholarship Finder is temporarily unavailable because today's AI search limit has been reached. Your EduBridgeAI account is working normally, and no changes are needed on your side. Please try again after the Gemini quota resets.",
+
+        type: "AI_QUOTA_EXCEEDED",
+
+        message:
+          "EduBridgeAI has reached the current Gemini AI request limit. Please wait and try your scholarship search again later.",
+      });
+    }
+
+    // ==========================================================
+    // GEMINI / AI SERVICE ERROR
+    // ==========================================================
+
+    if (
+      error?.message?.includes("GoogleGenAI") ||
+      error?.message?.includes("generateContent") ||
+      error?.message?.includes("Gemini")
+    ) {
+      return res.status(503).json({
+        error:
+          "EduBridgeAI's scholarship intelligence service is temporarily unavailable. Your profile and scholarship data are safe. Please try again in a little while.",
+
+        type: "AI_SERVICE_UNAVAILABLE",
+
+        message:
+          "The AI service could not complete the scholarship search.",
+      });
+    }
+
+    // ==========================================================
+    // GENERAL ERROR
+    // ==========================================================
+
+    return res.status(500).json({
+      error:
+        "We couldn't complete your scholarship search right now. Your profile is safe. Please try again in a moment.",
+
+      type: "SCHOLARSHIP_SEARCH_ERROR",
+
+      message:
+        error?.message || "Unknown scholarship finder error.",
     });
   }
 });

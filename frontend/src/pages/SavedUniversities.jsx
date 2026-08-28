@@ -3,7 +3,7 @@ import {
   getSavedUniversities,
   deleteUniversity,
 } from "../services/universityService";
-import Sidebar from "../components/Sidebar";
+import Sidebar from "../components/sidebar/Sidebar";
 
 export default function SavedUniversities() {
   const [universities, setUniversities] = useState([]);

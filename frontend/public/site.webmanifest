@@ -1,0 +1,19 @@
+{
+  "name": "EduBridgeAI",
+  "short_name": "EduBridgeAI",
+  "description": "AI-powered college admissions platform helping students with university applications, scholarships, essays, resumes, interviews, and admission strategy.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#2563eb",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

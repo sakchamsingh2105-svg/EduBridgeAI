@@ -1,75 +1,150 @@
+import { motion } from "framer-motion";
+import { Star, Quote } from "lucide-react";
+
+const testimonials = [
+  {
+    name: "Aarav Sharma",
+    university: "Stanford University",
+    image: "👨‍🎓",
+    text:
+      "EduBridgeAI completely transformed my application strategy. The AI essay reviewer and resume analyzer helped me build an application that truly reflected my potential.",
+  },
+  {
+    name: "Emily Johnson",
+    university: "University of Michigan",
+    image: "👩‍🎓",
+    text:
+      "Finding scholarships became effortless. The personalized recommendations saved me countless hours and helped reduce my college expenses significantly.",
+  },
+  {
+    name: "Rohan Patel",
+    university: "Georgia Tech",
+    image: "🧑‍💻",
+    text:
+      "The AI Interview Coach simulated realistic admission interviews. I walked into my real interview feeling confident and well prepared.",
+  },
+];
+
 export default function Testimonials() {
-  const testimonials = [
-    {
-      name: "Aarav Sharma",
-      university: "Stanford University",
-      text:
-        "EduBridgeAI completely changed my application strategy. The essay feedback and university recommendations helped me submit much stronger applications.",
-      avatar: "👨‍🎓",
-    },
-    {
-      name: "Emily Johnson",
-      university: "University of Michigan",
-      text:
-        "The scholarship finder saved me hours of research. Everything I needed was available in one place.",
-      avatar: "👩‍🎓",
-    },
-    {
-      name: "Rohan Patel",
-      university: "Georgia Tech",
-      text:
-        "The AI interview coach gave me realistic practice sessions. I felt much more confident during my admission interview.",
-      avatar: "🧑‍💻",
-    },
-  ];
-
   return (
-    <section className="py-24 bg-white">
+    <section className="bg-slate-950 py-32">
 
-      <div className="max-w-7xl mx-auto px-6">
+      <div className="mx-auto max-w-7xl px-8">
 
-        <div className="text-center mb-16">
+        {/* Heading */}
 
-          <h2 className="text-5xl font-bold">
-            What Students Say
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          viewport={{ once: true }}
+          className="text-center"
+        >
+
+          <h2 className="text-5xl font-black text-white">
+            Loved by Students Worldwide
           </h2>
 
-          <p className="text-gray-600 text-xl mt-5">
-            Thousands of students trust EduBridgeAI to improve their applications.
+          <p className="mx-auto mt-6 max-w-3xl text-xl leading-9 text-slate-400">
+            Thousands of students trust EduBridgeAI to build stronger
+            applications and achieve their dream university admissions.
           </p>
 
-        </div>
+        </motion.div>
 
-        <div className="grid lg:grid-cols-3 gap-8">
+        {/* Cards */}
+
+        <div className="mt-20 grid gap-8 lg:grid-cols-3">
 
           {testimonials.map((item, index) => (
 
-            <div
-              key={index}
-              className="bg-slate-50 rounded-3xl shadow-lg p-8 hover:shadow-2xl transition"
+            <motion.div
+              key={item.name}
+              initial={{
+                opacity: 0,
+                y: 40,
+              }}
+              whileInView={{
+                opacity: 1,
+                y: 0,
+              }}
+              transition={{
+                delay: index * 0.15,
+              }}
+              viewport={{ once: true }}
+              whileHover={{
+                y: -8,
+                scale: 1.02,
+              }}
+              className="rounded-3xl border border-white/10 bg-white/5 p-8 backdrop-blur-xl transition-all hover:border-cyan-500/40 hover:shadow-[0_0_40px_rgba(6,182,212,.18)]"
             >
 
-              <div className="text-6xl">
-                {item.avatar}
+              {/* Quote */}
+
+              <div className="mb-6 flex items-center justify-between">
+
+                <Quote
+                  size={36}
+                  className="text-cyan-400"
+                />
+
+                <div className="flex">
+
+                  {[1, 2, 3, 4, 5].map((star) => (
+
+                    <Star
+                      key={star}
+                      size={18}
+                      className="fill-yellow-400 text-yellow-400"
+                    />
+
+                  ))}
+
+                </div>
+
               </div>
 
-              <p className="mt-6 text-gray-700 leading-8 italic">
+              {/* Testimonial */}
+
+              <p className="leading-8 text-slate-300 italic">
+
                 "{item.text}"
+
               </p>
 
-              <div className="mt-8">
+              {/* Divider */}
 
-                <h3 className="text-xl font-bold">
-                  {item.name}
-                </h3>
+              <div className="my-8 h-px bg-white/10" />
 
-                <p className="text-blue-600">
-                  {item.university}
-                </p>
+              {/* User */}
+
+              <div className="flex items-center gap-4">
+
+                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 text-3xl shadow-lg">
+
+                  {item.image}
+
+                </div>
+
+                <div>
+
+                  <h3 className="text-xl font-bold text-white">
+
+                    {item.name}
+
+                  </h3>
+
+                  <p className="text-cyan-400">
+
+                    {item.university}
+
+                  </p>
+
+                </div>
 
               </div>
 
-            </div>
+            </motion.div>
 
           ))}
 
