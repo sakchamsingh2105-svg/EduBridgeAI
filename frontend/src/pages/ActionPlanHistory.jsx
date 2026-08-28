@@ -4,7 +4,7 @@ import { auth } from "../firebase";
 import { getActionPlans } from "../services/actionPlanService";
 
 import toast from "react-hot-toast";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/Button";
 
 // SAME SIDEBAR AS SAVED UNIVERSITIES
 import Sidebar from "../components/sidebar/Sidebar";

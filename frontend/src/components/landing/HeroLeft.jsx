@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
-import { Button } from "../ui/button";
+import { Button } from "../ui/Button";
 
 export default function HeroLeft() {
   const navigate = useNavigate();
