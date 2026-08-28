@@ -17,7 +17,7 @@ import { onAuthStateChanged } from "firebase/auth";
 import toast from "react-hot-toast";
 import { motion, AnimatePresence } from "framer-motion";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/Button";
 import Sidebar from "../components/sidebar/Sidebar";
 
 export default function ResumeHistory() {

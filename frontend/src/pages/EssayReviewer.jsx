@@ -11,7 +11,7 @@ import API_BASE_URL from "../config";
 import Sidebar from "../components/sidebar/Sidebar";
 
 import Textarea from "../components/ui/Textarea";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/Button";
 import AILoader from "../components/ui/AILoader";
 
 // ============================================================
