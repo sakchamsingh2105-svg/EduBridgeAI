@@ -40,6 +40,13 @@ import {
   saveRecommendation,
 } from "../services/recommendationService";
 
+import {
+  getScholarshipId,
+  getSavedScholarships,
+  saveScholarship,
+  deleteScholarship,
+} from "../services/scholarshipService";
+
 import AILoader from "../components/ui/AILoader";
 import Sidebar from "../components/sidebar/Sidebar";
 
@@ -603,6 +610,8 @@ export default function CollegeRecommendation() {
       }
     });
 
+  const [savedScholarshipIds, setSavedScholarshipIds] = useState(() => new Set());
+
   const reportRef =
     useRef(null);
 
@@ -613,7 +622,26 @@ export default function CollegeRecommendation() {
   useEffect(() => {
     loadProfile();
     loadSavedUniversities();
+    loadSavedScholarships();
   }, []);
+
+  async function loadSavedScholarships() {
+    if (!auth.currentUser) return;
+
+    try {
+      const scholarships = await getSavedScholarships();
+
+      setSavedScholarshipIds(
+        new Set(
+          scholarships
+            .map((scholarship) => scholarship.scholarshipId || getScholarshipId(scholarship))
+            .filter(Boolean)
+        )
+      );
+    } catch (error) {
+      console.error("Load saved scholarships error:", error);
+    }
+  }
 
   async function loadSavedUniversities() {
     if (!auth.currentUser) return;
@@ -1006,6 +1034,70 @@ export default function CollegeRecommendation() {
       toast.error(
         error?.message || "Unable to save university."
       );
+    }
+  }
+
+  // ==========================================================
+  // SAVE / UNSAVE SCHOLARSHIP
+  // ==========================================================
+
+  async function saveScholarshipFromRecommendation(scholarship) {
+    const scholarshipId = getScholarshipId(scholarship);
+
+    if (!scholarshipId) {
+      toast.error("Unable to identify this scholarship.");
+      return;
+    }
+
+    if (!auth.currentUser) {
+      toast.error("Please sign in again.");
+      return;
+    }
+
+    const isSaved = savedScholarshipIds.has(scholarshipId);
+
+    try {
+      if (isSaved) {
+        const savedScholarships = await getSavedScholarships();
+        const existing = savedScholarships.find(
+          (item) =>
+            (item.scholarshipId || getScholarshipId(item)) === scholarshipId
+        );
+
+        if (existing) {
+          await deleteScholarship(existing.id);
+        }
+
+        setSavedScholarshipIds((previous) => {
+          const next = new Set(previous);
+          next.delete(scholarshipId);
+          return next;
+        });
+
+        toast("Scholarship removed from saved scholarships.", {
+          icon: "↩",
+        });
+        return;
+      }
+
+      const result = await saveScholarship(scholarship);
+
+      if (result?.success === false) {
+        await loadSavedScholarships();
+        toast(result.message || "Scholarship already saved.", { icon: "🔖" });
+        return;
+      }
+
+      setSavedScholarshipIds((previous) => {
+        const next = new Set(previous);
+        next.add(scholarshipId);
+        return next;
+      });
+
+      toast.success("Scholarship saved.");
+    } catch (error) {
+      console.error("Save recommendation scholarship error:", error);
+      toast.error(error?.message || "Unable to save scholarship.");
     }
   }
 
@@ -1674,6 +1766,7 @@ export default function CollegeRecommendation() {
                       <motion.div
                         key={
                           scholarship.id ||
+                          getScholarshipId(scholarship) ||
                           index
                         }
                         variants={
@@ -1688,82 +1781,88 @@ export default function CollegeRecommendation() {
                             💰
                           </div>
 
-                          <div className="flex-1">
+                          <div className="flex-1 min-w-0">
 
                             <h3 className="font-black text-slate-900 dark:text-white">
-                              {
-                                scholarship.name
-                              }
+                              {scholarship.name}
                             </h3>
 
                             <p className="text-sm text-green-600 font-bold mt-1">
-                              {
-                                scholarship.awardAmount
-                              }
+                              {scholarship.awardAmount || scholarship.amount || "Not specified"}
                             </p>
 
                           </div>
+
+                          <button
+                            type="button"
+                            onClick={() => saveScholarshipFromRecommendation(scholarship)}
+                            className={`h-10 w-10 shrink-0 rounded-xl border transition-all ${
+                              savedScholarshipIds.has(getScholarshipId(scholarship))
+                                ? "border-blue-400/30 bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-300"
+                                : "border-slate-200 bg-slate-50 text-slate-500 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                            }`}
+                            aria-label={
+                              savedScholarshipIds.has(getScholarshipId(scholarship))
+                                ? "Remove saved scholarship"
+                                : "Save scholarship"
+                            }
+                            title={
+                              savedScholarshipIds.has(getScholarshipId(scholarship))
+                                ? "Remove saved scholarship"
+                                : "Save scholarship"
+                            }
+                          >
+                            {savedScholarshipIds.has(getScholarshipId(scholarship)) ? "✓" : "🔖"}
+                          </button>
 
                         </div>
 
                         <div className="mt-5 space-y-3 text-sm text-slate-600 dark:text-slate-300">
 
                           <p>
-
-                            <strong>
-                              Eligibility:
-                            </strong>{" "}
-
-                            {
-                              scholarship.eligibility
-                            }
-
+                            <strong>Eligibility:</strong>{" "}
+                            {scholarship.eligibility || "Not provided"}
                           </p>
 
                           <p>
-
-                            <strong>
-                              Deadline:
-                            </strong>{" "}
-
-                            {
-                              scholarship.deadline
-                            }
-
+                            <strong>Deadline:</strong>{" "}
+                            {scholarship.deadline || "Not specified"}
                           </p>
 
                           <p>
-
-                            <strong>
-                              Why it matches:
-                            </strong>{" "}
-
-                            {
-                              scholarship.whyItMatches
-                            }
-
+                            <strong>Why it matches:</strong>{" "}
+                            {scholarship.whyItMatches || scholarship.reason || "Recommended based on your profile."}
                           </p>
 
                         </div>
 
-                        {scholarship.officialWebsite && (
-
-                          <a
-                            href={
-                              scholarship.officialWebsite
-                            }
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-2 mt-5 text-blue-600 font-bold text-sm hover:underline"
+                        <div className="mt-5 flex flex-wrap items-center gap-3">
+                          <button
+                            type="button"
+                            onClick={() => saveScholarshipFromRecommendation(scholarship)}
+                            className={`rounded-xl px-4 py-2.5 text-sm font-bold transition ${
+                              savedScholarshipIds.has(getScholarshipId(scholarship))
+                                ? "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300"
+                                : "bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-blue-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-blue-900/20"
+                            }`}
                           >
+                            {savedScholarshipIds.has(getScholarshipId(scholarship))
+                              ? "✓ Saved"
+                              : "🔖 Save Scholarship"}
+                          </button>
 
-                            Official information
-
-                            <ArrowTopRightOnSquareIcon className="w-4 h-4" />
-
-                          </a>
-
-                        )}
+                          {scholarship.officialWebsite && (
+                            <a
+                              href={scholarship.officialWebsite}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-2 text-blue-600 font-bold text-sm hover:underline"
+                            >
+                              Official information
+                              <ArrowTopRightOnSquareIcon className="w-4 h-4" />
+                            </a>
+                          )}
+                        </div>
 
                       </motion.div>
 

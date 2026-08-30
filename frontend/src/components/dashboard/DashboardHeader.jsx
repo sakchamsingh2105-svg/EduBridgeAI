@@ -1,6 +1,19 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+
+import {
+  Link,
+  useNavigate,
+} from "react-router-dom";
+
+import {
+  motion,
+  AnimatePresence,
+} from "framer-motion";
 
 import {
   Bell,
@@ -21,6 +34,16 @@ import {
   User,
   X,
 } from "lucide-react";
+
+import { auth } from "../../firebase";
+
+import {
+  onAuthStateChanged,
+} from "firebase/auth";
+
+import {
+  subscribeToNotifications,
+} from "../../services/notificationService";
 
 // ============================================================
 // DASHBOARD SEARCH ITEMS
@@ -217,7 +240,9 @@ const searchItems = [
 // COMPONENT
 // ============================================================
 
-export default function DashboardHeader({ profile }) {
+export default function DashboardHeader({
+  profile,
+}) {
   const navigate = useNavigate();
 
   const fullName =
@@ -229,73 +254,202 @@ export default function DashboardHeader({ profile }) {
   // SEARCH STATE
   // ----------------------------------------------------------
 
-  const [searchQuery, setSearchQuery] = useState("");
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [
+    searchQuery,
+    setSearchQuery,
+  ] = useState("");
 
-  const searchRef = useRef(null);
-  const inputRef = useRef(null);
+  const [
+    searchOpen,
+    setSearchOpen,
+  ] = useState(false);
+
+  const [
+    selectedIndex,
+    setSelectedIndex,
+  ] = useState(0);
+
+  const searchRef =
+    useRef(null);
+
+  const inputRef =
+    useRef(null);
+
+  // ----------------------------------------------------------
+  // NOTIFICATION STATE
+  // ----------------------------------------------------------
+
+  const [
+    unreadCount,
+    setUnreadCount,
+  ] = useState(0);
+
+  // ==========================================================
+  // REAL-TIME NOTIFICATION LISTENER
+  // ==========================================================
+
+  useEffect(() => {
+    let unsubscribeNotifications =
+      null;
+
+    const unsubscribeAuth =
+      onAuthStateChanged(
+        auth,
+        (user) => {
+          // --------------------------------------------------
+          // LOGGED OUT
+          // --------------------------------------------------
+
+          if (!user) {
+            setUnreadCount(0);
+
+            if (
+              unsubscribeNotifications
+            ) {
+              unsubscribeNotifications();
+
+              unsubscribeNotifications =
+                null;
+            }
+
+            return;
+          }
+
+          // --------------------------------------------------
+          // LOGGED IN
+          // --------------------------------------------------
+
+          unsubscribeNotifications =
+            subscribeToNotifications(
+              (notifications) => {
+                const unread =
+                  notifications.filter(
+                    (notification) =>
+                      notification.new
+                  ).length;
+
+                setUnreadCount(
+                  unread
+                );
+              },
+              (error) => {
+                console.error(
+                  "Dashboard notification listener error:",
+                  error
+                );
+
+                setUnreadCount(0);
+              },
+              user.uid
+            );
+        }
+      );
+
+    // --------------------------------------------------------
+    // CLEANUP
+    // --------------------------------------------------------
+
+    return () => {
+      unsubscribeAuth();
+
+      if (
+        unsubscribeNotifications
+      ) {
+        unsubscribeNotifications();
+      }
+    };
+  }, []);
+
+  // ----------------------------------------------------------
+  // UNREAD STATE
+  // ----------------------------------------------------------
+
+  const hasUnreadNotifications =
+    unreadCount > 0;
 
   // ----------------------------------------------------------
   // SEARCH RESULTS
   // ----------------------------------------------------------
 
-  const searchResults = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
+  const searchResults =
+    useMemo(() => {
+      const query =
+        searchQuery
+          .trim()
+          .toLowerCase();
 
-    if (!query) {
-      return [];
-    }
+      if (!query) {
+        return [];
+      }
 
-    return searchItems
-      .map((item) => {
-        const title = item.title.toLowerCase();
-        const description = item.description.toLowerCase();
+      return searchItems
+        .map((item) => {
+          const title =
+            item.title.toLowerCase();
 
-        const exactTitleMatch = title === query;
-        const titleStartsWith = title.startsWith(query);
-        const titleContains = title.includes(query);
-        const descriptionContains =
-          description.includes(query);
+          const description =
+            item.description.toLowerCase();
 
-        const keywordMatch = item.keywords.some((keyword) =>
-          keyword.toLowerCase().includes(query)
-        );
+          const exactTitleMatch =
+            title === query;
 
-        let score = 0;
+          const titleStartsWith =
+            title.startsWith(query);
 
-        if (exactTitleMatch) {
-          score += 100;
-        }
+          const titleContains =
+            title.includes(query);
 
-        if (titleStartsWith) {
-          score += 80;
-        }
+          const descriptionContains =
+            description.includes(query);
 
-        if (titleContains) {
-          score += 60;
-        }
+          const keywordMatch =
+            item.keywords.some(
+              (keyword) =>
+                keyword
+                  .toLowerCase()
+                  .includes(query)
+            );
 
-        if (keywordMatch) {
-          score += 40;
-        }
+          let score = 0;
 
-        if (descriptionContains) {
-          score += 20;
-        }
+          if (exactTitleMatch) {
+            score += 100;
+          }
 
-        return {
-          ...item,
-          score,
-        };
-      })
-      .filter((item) => item.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 7);
-  }, [searchQuery]);
+          if (titleStartsWith) {
+            score += 80;
+          }
+
+          if (titleContains) {
+            score += 60;
+          }
+
+          if (keywordMatch) {
+            score += 40;
+          }
+
+          if (descriptionContains) {
+            score += 20;
+          }
+
+          return {
+            ...item,
+            score,
+          };
+        })
+        .filter(
+          (item) =>
+            item.score > 0
+        )
+        .sort(
+          (a, b) =>
+            b.score - a.score
+        )
+        .slice(0, 7);
+    }, [searchQuery]);
 
   // ----------------------------------------------------------
-  // OPEN SEARCH RESULTS
+  // RESET SEARCH SELECTION
   // ----------------------------------------------------------
 
   useEffect(() => {
@@ -307,10 +461,14 @@ export default function DashboardHeader({ profile }) {
   // ----------------------------------------------------------
 
   useEffect(() => {
-    function handleClickOutside(event) {
+    function handleClickOutside(
+      event
+    ) {
       if (
         searchRef.current &&
-        !searchRef.current.contains(event.target)
+        !searchRef.current.contains(
+          event.target
+        )
       ) {
         setSearchOpen(false);
       }
@@ -334,12 +492,17 @@ export default function DashboardHeader({ profile }) {
   // ----------------------------------------------------------
 
   useEffect(() => {
-    function handleKeyboard(event) {
+    function handleKeyboard(
+      event
+    ) {
       // "/" focuses search
+
       if (
         event.key === "/" &&
-        document.activeElement?.tagName !== "INPUT" &&
-        document.activeElement?.tagName !== "TEXTAREA"
+        document.activeElement?.tagName !==
+          "INPUT" &&
+        document.activeElement?.tagName !==
+          "TEXTAREA"
       ) {
         event.preventDefault();
 
@@ -349,8 +512,13 @@ export default function DashboardHeader({ profile }) {
       }
 
       // Escape closes search
-      if (event.key === "Escape") {
+
+      if (
+        event.key ===
+        "Escape"
+      ) {
         setSearchOpen(false);
+
         inputRef.current?.blur();
       }
     }
@@ -372,7 +540,9 @@ export default function DashboardHeader({ profile }) {
   // NAVIGATE TO RESULT
   // ----------------------------------------------------------
 
-  function openSearchResult(item) {
+  function openSearchResult(
+    item
+  ) {
     setSearchQuery("");
     setSearchOpen(false);
     setSelectedIndex(0);
@@ -384,45 +554,76 @@ export default function DashboardHeader({ profile }) {
   // KEYBOARD NAVIGATION
   // ----------------------------------------------------------
 
-  function handleSearchKeyDown(event) {
-    if (event.key === "ArrowDown") {
+  function handleSearchKeyDown(
+    event
+  ) {
+    if (
+      event.key ===
+      "ArrowDown"
+    ) {
       event.preventDefault();
 
-      if (searchResults.length === 0) {
+      if (
+        searchResults.length ===
+        0
+      ) {
         return;
       }
 
-      setSelectedIndex((previous) =>
-        Math.min(
-          previous + 1,
-          searchResults.length - 1
-        )
+      setSelectedIndex(
+        (previous) =>
+          Math.min(
+            previous + 1,
+            searchResults.length -
+              1
+          )
       );
     }
 
-    if (event.key === "ArrowUp") {
+    if (
+      event.key ===
+      "ArrowUp"
+    ) {
       event.preventDefault();
 
-      if (searchResults.length === 0) {
+      if (
+        searchResults.length ===
+        0
+      ) {
         return;
       }
 
-      setSelectedIndex((previous) =>
-        Math.max(previous - 1, 0)
+      setSelectedIndex(
+        (previous) =>
+          Math.max(
+            previous - 1,
+            0
+          )
       );
     }
 
-    if (event.key === "Enter") {
+    if (
+      event.key ===
+      "Enter"
+    ) {
       event.preventDefault();
 
-      if (searchResults.length > 0) {
+      if (
+        searchResults.length >
+        0
+      ) {
         openSearchResult(
-          searchResults[selectedIndex]
+          searchResults[
+            selectedIndex
+          ]
         );
       }
     }
 
-    if (event.key === "Escape") {
+    if (
+      event.key ===
+      "Escape"
+    ) {
       setSearchOpen(false);
     }
   }
@@ -434,12 +635,13 @@ export default function DashboardHeader({ profile }) {
   function clearSearch() {
     setSearchQuery("");
     setSearchOpen(false);
+
     inputRef.current?.focus();
   }
 
-  // ----------------------------------------------------------
+  // ==========================================================
   // RENDER
-  // ----------------------------------------------------------
+  // ==========================================================
 
   return (
     <motion.div
@@ -456,6 +658,7 @@ export default function DashboardHeader({ profile }) {
       }}
       className="relative mb-10"
     >
+
       {/* ====================================================
           HEADER CONTENT
       ==================================================== */}
@@ -467,7 +670,9 @@ export default function DashboardHeader({ profile }) {
         ================================================== */}
 
         <div>
+
           <h1 className="text-4xl font-black text-slate-900 dark:text-white">
+
             Welcome back,
 
             <span className="ml-2 bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 bg-clip-text text-transparent">
@@ -475,11 +680,13 @@ export default function DashboardHeader({ profile }) {
             </span>
 
             👋
+
           </h1>
 
           <p className="mt-3 text-lg text-slate-500 dark:text-slate-400">
             Let's improve your admission chances today.
           </p>
+
         </div>
 
         {/* ==================================================
@@ -525,9 +732,14 @@ export default function DashboardHeader({ profile }) {
                   setSearchQuery(
                     event.target.value
                   );
-                  setSearchOpen(true);
+
+                  setSearchOpen(
+                    true
+                  );
                 }}
-                onKeyDown={handleSearchKeyDown}
+                onKeyDown={
+                  handleSearchKeyDown
+                }
                 placeholder="Search..."
                 autoComplete="off"
                 className="w-52 bg-transparent text-sm outline-none placeholder:text-slate-400 dark:text-white"
@@ -536,7 +748,9 @@ export default function DashboardHeader({ profile }) {
               {searchQuery && (
                 <button
                   type="button"
-                  onClick={clearSearch}
+                  onClick={
+                    clearSearch
+                  }
                   className="flex h-5 w-5 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                 >
                   <X size={13} />
@@ -556,7 +770,6 @@ export default function DashboardHeader({ profile }) {
             <AnimatePresence>
               {searchOpen &&
                 searchQuery.trim() && (
-
                   <motion.div
                     initial={{
                       opacity: 0,
@@ -581,7 +794,8 @@ export default function DashboardHeader({ profile }) {
 
                     {/* Results header */}
 
-                    {searchResults.length > 0 && (
+                    {searchResults.length >
+                      0 && (
                       <div className="border-b border-slate-100 px-4 py-3 dark:border-slate-800">
 
                         <div className="flex items-center justify-between">
@@ -600,8 +814,12 @@ export default function DashboardHeader({ profile }) {
                           </div>
 
                           <span className="text-[10px] font-semibold text-slate-400">
-                            {searchResults.length} result
-                            {searchResults.length !== 1
+                            {
+                              searchResults.length
+                            }{" "}
+                            result
+                            {searchResults.length !==
+                            1
                               ? "s"
                               : ""}
                           </span>
@@ -613,14 +831,17 @@ export default function DashboardHeader({ profile }) {
 
                     {/* Results */}
 
-                    {searchResults.length > 0 ? (
-
+                    {searchResults.length >
+                    0 ? (
                       <div className="max-h-[430px] overflow-y-auto p-2">
 
                         {searchResults.map(
-                          (item, index) => {
-
-                            const Icon = item.icon;
+                          (
+                            item,
+                            index
+                          ) => {
+                            const Icon =
+                              item.icon;
 
                             const selected =
                               index ===
@@ -628,7 +849,9 @@ export default function DashboardHeader({ profile }) {
 
                             return (
                               <button
-                                key={item.title}
+                                key={
+                                  item.title
+                                }
                                 type="button"
                                 onMouseEnter={() =>
                                   setSelectedIndex(
@@ -672,17 +895,23 @@ export default function DashboardHeader({ profile }) {
                                           : "text-slate-800 dark:text-white"
                                       }`}
                                     >
-                                      {item.title}
+                                      {
+                                        item.title
+                                      }
                                     </p>
 
                                     <span className="flex-shrink-0 text-[9px] font-bold uppercase tracking-wider text-slate-400">
-                                      {item.category}
+                                      {
+                                        item.category
+                                      }
                                     </span>
 
                                   </div>
 
                                   <p className="mt-0.5 truncate text-[11px] text-slate-400">
-                                    {item.description}
+                                    {
+                                      item.description
+                                    }
                                   </p>
 
                                 </div>
@@ -703,7 +932,6 @@ export default function DashboardHeader({ profile }) {
                         )}
 
                       </div>
-
                     ) : (
 
                       /* =================================================
@@ -737,7 +965,8 @@ export default function DashboardHeader({ profile }) {
 
                     {/* Keyboard hint */}
 
-                    {searchResults.length > 0 && (
+                    {searchResults.length >
+                      0 && (
                       <div className="border-t border-slate-100 bg-slate-50 px-4 py-2.5 dark:border-slate-800 dark:bg-slate-950">
 
                         <div className="flex items-center gap-3 text-[9px] font-semibold text-slate-400">
@@ -760,7 +989,6 @@ export default function DashboardHeader({ profile }) {
                     )}
 
                   </motion.div>
-
                 )}
             </AnimatePresence>
 
@@ -775,16 +1003,55 @@ export default function DashboardHeader({ profile }) {
               scale: 1.08,
             }}
           >
+
             <Link
               to="/notifications"
-              className="relative flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-lg dark:border-slate-700 dark:bg-slate-900"
+              className="
+                relative
+                flex
+                h-12
+                w-12
+                items-center
+                justify-center
+                rounded-2xl
+                border
+                border-slate-200
+                bg-white
+                shadow-sm
+                transition
+                hover:shadow-lg
+                dark:border-slate-700
+                dark:bg-slate-900
+              "
+              aria-label={
+                hasUnreadNotifications
+                  ? `${unreadCount} unread notifications`
+                  : "Notifications"
+              }
             >
 
               <Bell size={20} />
 
-              <span className="absolute right-3 top-3 h-2.5 w-2.5 rounded-full bg-red-500" />
+              {/* ==================================================
+                  REAL-TIME UNREAD BADGE
+              ================================================== */}
+
+              {hasUnreadNotifications && (
+                <span
+                  className="
+                    absolute
+                    right-3
+                    top-3
+                    h-2.5
+                    w-2.5
+                    rounded-full
+                    bg-red-500
+                  "
+                />
+              )}
 
             </Link>
+
           </motion.div>
 
           {/* =================================================
@@ -796,12 +1063,14 @@ export default function DashboardHeader({ profile }) {
               scale: 1.08,
             }}
           >
+
             <Link
               to="/settings"
               className="flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-lg dark:border-slate-700 dark:bg-slate-900"
             >
               <Settings size={20} />
             </Link>
+
           </motion.div>
 
           {/* =================================================
@@ -813,16 +1082,20 @@ export default function DashboardHeader({ profile }) {
               scale: 1.03,
             }}
           >
+
             <Link
               to="/profile"
               className="flex items-center gap-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 px-5 py-3 font-semibold text-white shadow-xl"
             >
 
-              <UserCircle2 size={22} />
+              <UserCircle2
+                size={22}
+              />
 
               Profile
 
             </Link>
+
           </motion.div>
 
         </div>

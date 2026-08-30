@@ -21,7 +21,6 @@ const ai = new GoogleGenAI({
 // Models are ordered by preference.
 const MODELS = [
   "gemini-2.5-flash",
-  "gemini-2.0-flash",
 ];
 
 // ============================================================

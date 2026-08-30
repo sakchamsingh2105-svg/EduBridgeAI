@@ -117,13 +117,205 @@ export default function CollegeMatcher() {
   }
 
   // ==========================================================
+  // CREATE STABLE UNIVERSITY ID
+  // ==========================================================
+  //
+  // The backend may return a university name without an ID.
+  //
+  // In that situation we generate a deterministic ID from the
+  // university name so the same university receives the same ID
+  // every time it is returned.
+  // ==========================================================
+
+  function createStableUniversityId(university) {
+    if (!university) {
+      return "";
+    }
+
+    // --------------------------------------------------------
+    // USE EXISTING ID FIRST
+    // --------------------------------------------------------
+
+    const existingId =
+      university.universityId ||
+      university.id ||
+      university.slug;
+
+    if (
+      existingId !== undefined &&
+      existingId !== null &&
+      String(existingId).trim()
+    ) {
+      return String(
+        existingId
+      ).trim();
+    }
+
+    // --------------------------------------------------------
+    // GENERATE FROM UNIVERSITY NAME
+    // --------------------------------------------------------
+
+    const universityName =
+      university.name ||
+      university.universityName ||
+      university.schoolName ||
+      university.collegeName ||
+      university.institutionName ||
+      university.officialName ||
+      university.title ||
+      university.label ||
+      "";
+
+    const normalizedName =
+      String(
+        universityName
+      )
+        .trim()
+        .toLowerCase()
+        .replace(
+          /&/g,
+          "and"
+        )
+        .replace(
+          /[^a-z0-9]+/g,
+          "-"
+        )
+        .replace(
+          /^-+|-+$/g,
+          ""
+        );
+
+    if (
+      !normalizedName
+    ) {
+      return "";
+    }
+
+    return normalizedName.slice(
+      0,
+      180
+    );
+  }
+
+  // ==========================================================
   // SAVE UNIVERSITY
   // ==========================================================
 
   async function handleSaveUniversity(university) {
     try {
+      // --------------------------------------------------------
+      // CREATE A COPY
+      // --------------------------------------------------------
+
+      const universityToSave = {
+        ...university,
+      };
+
+      // --------------------------------------------------------
+      // ENSURE UNIVERSITY NAME
+      // --------------------------------------------------------
+
+      const universityName =
+        universityToSave.name ||
+        universityToSave.universityName ||
+        universityToSave.schoolName ||
+        universityToSave.collegeName ||
+        universityToSave.institutionName ||
+        universityToSave.officialName ||
+        universityToSave.title ||
+        universityToSave.label ||
+        "";
+
+      if (
+        !String(
+          universityName
+        ).trim()
+      ) {
+        toast.error(
+          "This university could not be identified because its name is missing."
+        );
+
+        return;
+      }
+
+      // --------------------------------------------------------
+      // ENSURE STABLE UNIVERSITY ID
+      // --------------------------------------------------------
+
+      const stableId =
+        createStableUniversityId(
+          universityToSave
+        );
+
+      if (!stableId) {
+        toast.error(
+          "This university could not be identified."
+        );
+
+        console.error(
+          "❌ University save failed: no stable ID could be created.",
+          university
+        );
+
+        return;
+      }
+
+      // --------------------------------------------------------
+      // NORMALIZE OBJECT BEFORE SAVING
+      // --------------------------------------------------------
+
+      universityToSave.universityId =
+        stableId;
+
+      universityToSave.name =
+        String(
+          universityName
+        ).trim();
+
+      // --------------------------------------------------------
+      // DEBUG
+      // --------------------------------------------------------
+
+      console.log(
+        "💾 Saving university:",
+        {
+          universityId:
+            universityToSave.universityId,
+
+          name:
+            universityToSave.name,
+
+          country:
+            universityToSave.country,
+
+          category:
+            universityToSave.category,
+
+          match:
+            universityToSave.match,
+        }
+      );
+
+      // --------------------------------------------------------
+      // SAVE
+      // --------------------------------------------------------
+
       const result =
-        await saveUniversity(university);
+        await saveUniversity(
+          universityToSave
+        );
+
+      if (
+        result?.success ===
+        false
+      ) {
+        toast.error(
+          result?.message ||
+            "University could not be saved."
+        );
+
+        return;
+      }
 
       toast.success(
         result?.message ||
@@ -137,7 +329,8 @@ export default function CollegeMatcher() {
       );
 
       toast.error(
-        "Failed to save university."
+        error?.message ||
+          "Failed to save university."
       );
     }
   }

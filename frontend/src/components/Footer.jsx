@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 export default function Footer() {
   return (
     <footer className="bg-black text-slate-400">
@@ -39,14 +41,67 @@ export default function Footer() {
             </h3>
 
             <ul className="space-y-4">
-              <li>About</li>
-              <li>Privacy Policy</li>
-              <li>Terms of Service</li>
-              <li>Contact</li>
+
+              {/* About */}
+              <li>
+  <a
+    href="/#about"
+    onClick={(e) => {
+      e.preventDefault();
+
+      if (window.location.pathname === "/") {
+        document
+          .getElementById("about")
+          ?.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+          });
+      } else {
+        window.location.href = "/#about";
+      }
+    }}
+    className="transition hover:text-cyan-400"
+  >
+    About
+  </a>
+</li>
+
+              {/* Privacy Policy */}
+              <li>
+                <Link
+                  to="/privacy"
+                  className="transition hover:text-cyan-400"
+                >
+                  Privacy Policy
+                </Link>
+              </li>
+
+              {/* Terms of Service */}
+              <li>
+                <Link
+                  to="/terms"
+                  className="transition hover:text-cyan-400"
+                >
+                  Terms of Service
+                </Link>
+              </li>
+
+              {/* Contact */}
+              <li>
+                <a
+                  href="https://mail.google.com/mail/?view=cm&fs=1&to=edubridgeai26@gmail.com&su=EduBridgeAI%20Support"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="transition hover:text-cyan-400"
+                >
+                  Contact
+                </a>
+              </li>
+
             </ul>
           </div>
 
-          {/* Contact */}
+          {/* Connect */}
           <div>
             <h3 className="mb-6 text-xl font-bold text-white">
               Connect
@@ -54,26 +109,55 @@ export default function Footer() {
 
             <div className="space-y-5">
 
+              {/* EMAIL */}
+
               <div>
-                📧 support@edubridgeai.com
+                <a
+                  href="https://mail.google.com/mail/?view=cm&fs=1&to=edubridgeai26@gmail.com&su=EduBridgeAI%20Support"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="transition hover:text-cyan-400"
+                >
+                  📧 edubridgeai26@gmail.com
+                </a>
               </div>
 
               <div className="flex gap-4">
 
+                {/* GitHub */}
+
                 <a
-                  href="https://github.com"
+                  href="https://github.com/sakchamkumar/EduBridgeAI"
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-xl bg-white/5 px-5 py-3 text-white transition hover:bg-cyan-500"
+                  className="
+                    rounded-xl
+                    bg-white/5
+                    px-5
+                    py-3
+                    text-white
+                    transition
+                    hover:bg-cyan-500
+                  "
                 >
                   GitHub
                 </a>
+
+                {/* LinkedIn - unchanged */}
 
                 <a
                   href="https://linkedin.com"
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-xl bg-white/5 px-5 py-3 text-white transition hover:bg-cyan-500"
+                  className="
+                    rounded-xl
+                    bg-white/5
+                    px-5
+                    py-3
+                    text-white
+                    transition
+                    hover:bg-cyan-500
+                  "
                 >
                   LinkedIn
                 </a>
@@ -90,7 +174,7 @@ export default function Footer() {
         <div className="mt-20 flex flex-col items-center justify-between gap-6 border-t border-white/10 pt-10 lg:flex-row">
 
           <p>
-            © 2026 EduBridgeAI. All rights reserved.
+            © {new Date().getFullYear()} EduBridgeAI. All rights reserved.
           </p>
 
           <button
@@ -100,7 +184,15 @@ export default function Footer() {
                 behavior: "smooth",
               })
             }
-            className="rounded-full bg-white/5 px-5 py-3 text-white transition hover:bg-cyan-500"
+            className="
+              rounded-full
+              bg-white/5
+              px-5
+              py-3
+              text-white
+              transition
+              hover:bg-cyan-500
+            "
           >
             ↑ Back to Top
           </button>

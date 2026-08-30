@@ -1,23 +1,138 @@
+import { useEffect, useState } from "react";
+
 import { motion } from "framer-motion";
+
 import {
   BellAlertIcon,
   MoonIcon,
   SunIcon,
 } from "@heroicons/react/24/outline";
+
 import { Link } from "react-router-dom";
+
 import { useTheme } from "../../context/ThemeContext";
 
+import { auth } from "../../firebase";
+
+import {
+  onAuthStateChanged,
+} from "firebase/auth";
+
+import {
+  subscribeToNotifications,
+} from "../../services/notificationService";
+
 export default function SidebarTopBar() {
-  const { darkMode, toggleTheme } = useTheme();
+  const { darkMode, toggleTheme } =
+    useTheme();
+
+  // ==========================================================
+  // UNREAD NOTIFICATION COUNT
+  // ==========================================================
+
+  const [
+    unreadCount,
+    setUnreadCount,
+  ] = useState(0);
+
+  // ==========================================================
+  // REAL-TIME NOTIFICATION LISTENER
+  // ==========================================================
+
+  useEffect(() => {
+    let unsubscribeNotifications =
+      null;
+
+    const unsubscribeAuth =
+      onAuthStateChanged(
+        auth,
+        (user) => {
+          // --------------------------------------------------
+          // USER LOGGED OUT
+          // --------------------------------------------------
+
+          if (!user) {
+            setUnreadCount(0);
+
+            if (
+              unsubscribeNotifications
+            ) {
+              unsubscribeNotifications();
+              unsubscribeNotifications =
+                null;
+            }
+
+            return;
+          }
+
+          // --------------------------------------------------
+          // USER LOGGED IN
+          // --------------------------------------------------
+
+          unsubscribeNotifications =
+            subscribeToNotifications(
+              (notifications) => {
+                const unread =
+                  notifications.filter(
+                    (notification) =>
+                      notification.new
+                  ).length;
+
+                setUnreadCount(unread);
+              },
+              (error) => {
+                console.error(
+                  "Sidebar notification listener error:",
+                  error
+                );
+
+                setUnreadCount(0);
+              },
+              user.uid
+            );
+        }
+      );
+
+    // --------------------------------------------------------
+    // CLEANUP
+    // --------------------------------------------------------
+
+    return () => {
+      unsubscribeAuth();
+
+      if (
+        unsubscribeNotifications
+      ) {
+        unsubscribeNotifications();
+      }
+    };
+  }, []);
+
+  // ==========================================================
+  // HAS UNREAD NOTIFICATIONS
+  // ==========================================================
+
+  const hasUnreadNotifications =
+    unreadCount > 0;
+
+  // ==========================================================
+  // RENDER
+  // ==========================================================
 
   return (
     <div className="flex items-center justify-between border-b border-slate-200 px-6 py-5 dark:border-slate-800">
 
-      {/* Notifications */}
+      {/* ====================================================
+          NOTIFICATIONS
+      ==================================================== */}
 
       <motion.div
-        whileHover={{ scale: 1.08 }}
-        whileTap={{ scale: 0.95 }}
+        whileHover={{
+          scale: 1.08,
+        }}
+        whileTap={{
+          scale: 0.95,
+        }}
       >
         <Link
           to="/notifications"
@@ -49,24 +164,69 @@ export default function SidebarTopBar() {
             hover:border-blue-500/40
           "
         >
-          <BellAlertIcon className="h-6 w-6 text-slate-700 dark:text-white" />
 
-          {/* Notification Badge */}
+          <BellAlertIcon
+            className="
+              h-6
+              w-6
+              text-slate-700
+              dark:text-white
+            "
+          />
 
-          <span className="absolute right-2 top-2 flex h-3 w-3">
+          {/* ==================================================
+              NOTIFICATION BADGE
+          ================================================== */}
 
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75"></span>
+          {hasUnreadNotifications && (
+            <span
+              className="
+                absolute
+                right-2
+                top-2
+                flex
+                h-3
+                w-3
+              "
+              aria-label={`${unreadCount} unread notifications`}
+            >
 
-            <span className="relative inline-flex h-3 w-3 rounded-full bg-red-500"></span>
+              <span
+                className="
+                  absolute
+                  inline-flex
+                  h-full
+                  w-full
+                  animate-ping
+                  rounded-full
+                  bg-red-500
+                  opacity-75
+                "
+              />
 
-          </span>
+              <span
+                className="
+                  relative
+                  inline-flex
+                  h-3
+                  w-3
+                  rounded-full
+                  bg-red-500
+                "
+              />
+
+            </span>
+          )}
 
         </Link>
       </motion.div>
 
-      {/* Theme Toggle */}
+      {/* ====================================================
+          THEME TOGGLE
+      ==================================================== */}
 
       <motion.button
+        type="button"
         whileHover={{
           rotate: 180,
           scale: 1.08,
@@ -106,9 +266,21 @@ export default function SidebarTopBar() {
         "
       >
         {darkMode ? (
-          <SunIcon className="h-6 w-6 text-yellow-400" />
+          <SunIcon
+            className="
+              h-6
+              w-6
+              text-yellow-400
+            "
+          />
         ) : (
-          <MoonIcon className="h-6 w-6 text-slate-700" />
+          <MoonIcon
+            className="
+              h-6
+              w-6
+              text-slate-700
+            "
+          />
         )}
       </motion.button>
 

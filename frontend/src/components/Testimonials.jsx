@@ -3,25 +3,25 @@ import { Star, Quote } from "lucide-react";
 
 const testimonials = [
   {
-    name: "Aarav Sharma",
-    university: "Stanford University",
-    image: "👨‍🎓",
+    name: "AI Essay Reviewer",
+    university: "Application Writing Support",
+    image: "📝",
     text:
-      "EduBridgeAI completely transformed my application strategy. The AI essay reviewer and resume analyzer helped me build an application that truly reflected my potential.",
+      "Get structured AI feedback on your college essay, including storytelling, authenticity, writing quality, and overall admissions impact.",
   },
   {
-    name: "Emily Johnson",
-    university: "University of Michigan",
-    image: "👩‍🎓",
+    name: "Scholarship Finder",
+    university: "Financial Aid Guidance",
+    image: "💰",
     text:
-      "Finding scholarships became effortless. The personalized recommendations saved me countless hours and helped reduce my college expenses significantly.",
+      "Explore scholarship opportunities and receive personalized guidance based on your academic profile, intended major, and financial needs.",
   },
   {
-    name: "Rohan Patel",
-    university: "Georgia Tech",
-    image: "🧑‍💻",
+    name: "AI Interview Coach",
+    university: "Interview Preparation",
+    image: "🎤",
     text:
-      "The AI Interview Coach simulated realistic admission interviews. I walked into my real interview feeling confident and well prepared.",
+      "Practice college admission interviews with AI-powered questions, responses, feedback, and preparation guidance.",
   },
 ];
 
@@ -42,12 +42,13 @@ export default function Testimonials() {
         >
 
           <h2 className="text-5xl font-black text-white">
-            Loved by Students Worldwide
+            Built to Support Your Admission Journey
           </h2>
 
           <p className="mx-auto mt-6 max-w-3xl text-xl leading-9 text-slate-400">
-            Thousands of students trust EduBridgeAI to build stronger
-            applications and achieve their dream university admissions.
+            EduBridgeAI brings together practical AI-powered tools to help
+            students prepare stronger college applications and navigate
+            the admissions process with greater confidence.
           </p>
 
         </motion.div>
@@ -76,7 +77,17 @@ export default function Testimonials() {
                 y: -8,
                 scale: 1.02,
               }}
-              className="rounded-3xl border border-white/10 bg-white/5 p-8 backdrop-blur-xl transition-all hover:border-cyan-500/40 hover:shadow-[0_0_40px_rgba(6,182,212,.18)]"
+              className="
+                rounded-3xl
+                border
+                border-white/10
+                bg-white/5
+                p-8
+                backdrop-blur-xl
+                transition-all
+                hover:border-cyan-500/40
+                hover:shadow-[0_0_40px_rgba(6,182,212,.18)]
+              "
             >
 
               {/* Quote */}
@@ -104,7 +115,7 @@ export default function Testimonials() {
 
               </div>
 
-              {/* Testimonial */}
+              {/* Description */}
 
               <p className="leading-8 text-slate-300 italic">
 
@@ -116,11 +127,23 @@ export default function Testimonials() {
 
               <div className="my-8 h-px bg-white/10" />
 
-              {/* User */}
+              {/* Feature */}
 
               <div className="flex items-center gap-4">
 
-                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 text-3xl shadow-lg">
+                <div className="
+                  flex
+                  h-16
+                  w-16
+                  items-center
+                  justify-center
+                  rounded-full
+                  bg-gradient-to-r
+                  from-cyan-500
+                  to-blue-600
+                  text-3xl
+                  shadow-lg
+                ">
 
                   {item.image}
 

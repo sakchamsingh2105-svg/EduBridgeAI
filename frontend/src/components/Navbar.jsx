@@ -4,24 +4,62 @@ import { motion } from "framer-motion";
 import { GraduationCap, Menu, X } from "lucide-react";
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] =
+    useState(false);
+
+  const [mobileOpen, setMobileOpen] =
+    useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
+      setScrolled(
+        window.scrollY > 40
+      );
     };
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener(
+      "scroll",
+      handleScroll
+    );
 
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () =>
+      window.removeEventListener(
+        "scroll",
+        handleScroll
+      );
   }, []);
+
+  // ==========================================================
+  // CLOSE MOBILE MENU
+  // ==========================================================
+
+  const closeMobileMenu = () => {
+    setMobileOpen(false);
+  };
+
+  // ==========================================================
+  // SUPPORT EMAIL
+  // ==========================================================
+
+  const openSupportEmail = () => {
+    window.open(
+      "https://mail.google.com/mail/?view=cm&fs=1&to=edubridgeai26@gmail.com&su=EduBridgeAI%20Support",
+      "_blank",
+      "noopener,noreferrer"
+    );
+  };
 
   return (
     <motion.nav
-      initial={{ y: -80 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.6 }}
+      initial={{
+        y: -80,
+      }}
+      animate={{
+        y: 0,
+      }}
+      transition={{
+        duration: 0.6,
+      }}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled
           ? "backdrop-blur-xl bg-slate-950/80 border-b border-white/10 shadow-lg"
@@ -34,10 +72,16 @@ export default function Navbar() {
 
         <Link
           to="/"
+          onClick={
+            closeMobileMenu
+          }
           className="flex items-center gap-3"
         >
           <motion.div
-            whileHover={{ rotate: 10, scale: 1.08 }}
+            whileHover={{
+              rotate: 10,
+              scale: 1.08,
+            }}
             className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-600 to-violet-600 shadow-lg"
           >
             <GraduationCap
@@ -61,33 +105,44 @@ export default function Navbar() {
 
         <div className="hidden items-center gap-10 lg:flex">
 
+          {/* FEATURES */}
+
           <a
-            href="#features"
+            href="/#features"
             className="text-slate-300 transition hover:text-white"
           >
             Features
           </a>
 
+          {/* PRICING */}
+
           <a
-            href="#"
+            href="/#pricing"
             className="text-slate-300 transition hover:text-white"
           >
             Pricing
           </a>
 
+          {/* ABOUT */}
+
           <a
-            href="#"
+            href="/#about"
             className="text-slate-300 transition hover:text-white"
           >
             About
           </a>
 
-          <a
-            href="#"
-            className="text-slate-300 transition hover:text-white"
+          {/* CONTACT */}
+
+          <button
+            type="button"
+            onClick={
+              openSupportEmail
+            }
+            className="cursor-pointer text-slate-300 transition hover:text-white"
           >
             Contact
-          </a>
+          </button>
 
         </div>
 
@@ -120,8 +175,18 @@ export default function Navbar() {
         {/* Mobile Button */}
 
         <button
-          onClick={() => setMobileOpen(!mobileOpen)}
+          type="button"
+          onClick={() =>
+            setMobileOpen(
+              !mobileOpen
+            )
+          }
           className="text-white lg:hidden"
+          aria-label={
+            mobileOpen
+              ? "Close menu"
+              : "Open menu"
+          }
         >
           {mobileOpen ? (
             <X size={28} />
@@ -148,34 +213,76 @@ export default function Navbar() {
         >
           <div className="flex flex-col gap-5 px-6 py-6">
 
+            {/* FEATURES */}
+
             <a
-              href="#features"
-              className="text-slate-300"
+              href="/#features"
+              onClick={
+                closeMobileMenu
+              }
+              className="text-slate-300 transition hover:text-white"
             >
               Features
             </a>
 
+            {/* PRICING */}
+
             <a
-              href="#"
-              className="text-slate-300"
+              href="/#pricing"
+              onClick={
+                closeMobileMenu
+              }
+              className="text-slate-300 transition hover:text-white"
             >
               Pricing
             </a>
 
+            {/* ABOUT */}
+
             <a
-              href="#"
-              className="text-slate-300"
+              href="/#about"
+              onClick={
+                closeMobileMenu
+              }
+              className="text-slate-300 transition hover:text-white"
             >
               About
             </a>
 
-            <Link to="/login">
+            {/* CONTACT */}
+
+            <button
+              type="button"
+              onClick={() => {
+                closeMobileMenu();
+                openSupportEmail();
+              }}
+              className="text-left text-slate-300 transition hover:text-white"
+            >
+              Contact
+            </button>
+
+            {/* LOGIN */}
+
+            <Link
+              to="/login"
+              onClick={
+                closeMobileMenu
+              }
+            >
               <button className="w-full rounded-xl border border-white/10 py-3 text-white">
                 Login
               </button>
             </Link>
 
-            <Link to="/signup">
+            {/* GET STARTED */}
+
+            <Link
+              to="/signup"
+              onClick={
+                closeMobileMenu
+              }
+            >
               <button className="w-full rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-violet-600 py-3 font-semibold text-white">
                 Get Started
               </button>
