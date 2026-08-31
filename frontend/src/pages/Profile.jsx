@@ -15,6 +15,11 @@ export default function Profile() {
 
   const [profile, setProfile] = useState({});
 
+  // =========================================================
+  // SIDEBAR TOGGLE
+  // =========================================================
+
+  const [showSidebar, setShowSidebar] = useState(true);
 
   // =========================================================
   // LOAD PROFILE
@@ -126,9 +131,13 @@ export default function Profile() {
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white flex transition-colors duration-300">
 
-        <Sidebar />
+        {showSidebar && <Sidebar />}
 
-        <main className="flex-1 lg:ml-72 min-h-screen flex items-center justify-center p-8">
+        <main
+          className={`flex-1 min-h-screen flex items-center justify-center p-8 transition-all duration-300 ${
+            showSidebar ? "lg:ml-72" : "ml-0"
+          }`}
+        >
 
           <div className="text-center">
 
@@ -165,13 +174,17 @@ export default function Profile() {
           DASHBOARD-STYLE SIDEBAR
       ===================================================== */}
 
-      <Sidebar />
+      {showSidebar && <Sidebar />}
 
       {/* =====================================================
           MAIN CONTENT
       ===================================================== */}
 
-      <main className="ml-0 lg:ml-72 min-h-screen px-5 sm:px-8 lg:px-10 xl:px-12 pt-8 pb-16">
+      <main
+        className={`ml-0 min-h-screen px-5 sm:px-8 lg:px-10 xl:px-12 pt-8 pb-16 transition-all duration-300 ${
+          showSidebar ? "lg:ml-72" : "ml-0"
+        }`}
+      >
 
         <div className="max-w-7xl mx-auto">
 
@@ -262,47 +275,82 @@ export default function Profile() {
 
             {/* PROFILE STATUS */}
 
-            <div className="
-              shrink-0
-              rounded-2xl
-              border
-              border-slate-200
-              dark:border-slate-800
-              bg-white
-              dark:bg-slate-900
-              px-6
-              py-5
-              shadow-lg
-              shadow-slate-200/50
-              dark:shadow-black/20
-              transition-colors
-            ">
+            <div className="flex items-center gap-3">
 
-              <div className="flex items-center gap-3">
+              {/* SIDEBAR TOGGLE */}
 
-                <span className="
-                  w-3
-                  h-3
-                  rounded-full
-                  bg-emerald-500
-                  shadow-[0_0_12px_rgba(16,185,129,0.7)]
-                " />
+              <button
+                type="button"
+                onClick={() =>
+                  setShowSidebar((previous) => !previous)
+                }
+                className="
+                  rounded-2xl
+                  border
+                  border-slate-200
+                  dark:border-slate-800
+                  bg-white
+                  dark:bg-slate-900
+                  px-5
+                  py-4
+                  text-sm
+                  font-semibold
+                  text-slate-700
+                  dark:text-slate-200
+                  shadow-lg
+                  transition
+                  hover:bg-slate-50
+                  dark:hover:bg-slate-800
+                "
+              >
+                {showSidebar
+                  ? "← Hide Sidebar"
+                  : "☰ Show Sidebar"}
+              </button>
 
-                <div>
+              <div className="
+                shrink-0
+                rounded-2xl
+                border
+                border-slate-200
+                dark:border-slate-800
+                bg-white
+                dark:bg-slate-900
+                px-6
+                py-5
+                shadow-lg
+                shadow-slate-200/50
+                dark:shadow-black/20
+                transition-colors
+              ">
 
-                  <p className="
-                    text-xs
-                    uppercase
-                    tracking-wider
-                    text-slate-500
-                    dark:text-slate-500
-                  ">
-                    Profile Status
-                  </p>
+                <div className="flex items-center gap-3">
 
-                  <p className="font-bold text-emerald-500 dark:text-emerald-400">
-                    Active
-                  </p>
+                  <span className="
+                    w-3
+                    h-3
+                    rounded-full
+                    bg-emerald-500
+                    shadow-[0_0_12px_rgba(16,185,129,0.7)]
+                  " />
+
+                  <div>
+
+                    <p className="
+                      text-xs
+                      uppercase
+                      tracking-wider
+                      text-slate-500
+                      dark:text-slate-500
+                    ">
+                      Profile Status
+                    </p>
+
+                    <p className="font-bold text-emerald-500 dark:text-emerald-400">
+                      Active
+                    </p>
+
+                  </div>
 
                 </div>
 

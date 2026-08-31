@@ -126,6 +126,12 @@ export default function Settings() {
   ] = useState(false);
 
   // ==========================================================
+  // SIDEBAR VISIBILITY
+  // ==========================================================
+
+  const [showSidebar, setShowSidebar] = useState(true);
+
+  // ==========================================================
   // LOAD ALL SETTINGS
   // ==========================================================
 
@@ -1357,19 +1363,19 @@ export default function Settings() {
           SIDEBAR
       ====================================================== */}
 
-      <Sidebar />
+      {showSidebar && <Sidebar />}
 
       {/* =====================================================
           MAIN CONTENT
       ====================================================== */}
 
       <main
-        className="
+        className={`
           flex-1
           ml-0
-          lg:ml-72
+          ${showSidebar ? "lg:ml-72" : ""}
           min-h-screen
-        "
+        `}
       >
 
         <div
@@ -1504,6 +1510,16 @@ export default function Settings() {
               </p>
 
             </div>
+
+            {/* SIDEBAR TOGGLE */}
+
+            <button
+              type="button"
+              onClick={() => setShowSidebar((previous) => !previous)}
+              className="rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              {showSidebar ? "← Hide Sidebar" : "☰ Show Sidebar"}
+            </button>
 
             {/* ===============================================
                 STATUS
