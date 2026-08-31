@@ -277,36 +277,52 @@ export default function Profile() {
 
             <div className="flex items-center gap-3">
 
-              {/* SIDEBAR TOGGLE */}
+             {/* SIDEBAR TOGGLE */}
 
-              <button
-                type="button"
-                onClick={() =>
-                  setShowSidebar((previous) => !previous)
-                }
-                className="
-                  rounded-2xl
-                  border
-                  border-slate-200
-                  dark:border-slate-800
-                  bg-white
-                  dark:bg-slate-900
-                  px-5
-                  py-4
-                  text-sm
-                  font-semibold
-                  text-slate-700
-                  dark:text-slate-200
-                  shadow-lg
-                  transition
-                  hover:bg-slate-50
-                  dark:hover:bg-slate-800
-                "
-              >
-                {showSidebar
-                  ? "← Hide Sidebar"
-                  : "☰ Show Sidebar"}
-              </button>
+<button
+  type="button"
+  onClick={() =>
+    setShowSidebar((previous) => !previous)
+  }
+  aria-label={
+    showSidebar
+      ? "Hide sidebar"
+      : "Show sidebar"
+  }
+  className="
+    fixed
+    right-4
+    top-4
+    z-[100]
+    flex
+    min-h-[48px]
+    min-w-[180px]
+    items-center
+    justify-center
+    rounded-2xl
+    border
+    border-slate-300
+    bg-slate-900
+    px-6
+    py-3
+    text-base
+    font-bold
+    text-white
+    shadow-2xl
+    transition-all
+    duration-200
+    hover:scale-105
+    hover:bg-slate-800
+    active:scale-95
+    dark:border-slate-700
+    dark:bg-slate-900
+    dark:text-white
+  "
+>
+  {showSidebar
+    ? "← Hide Sidebar"
+    : "☰ Show Sidebar"}
+</button>
 
               <div className="
                 shrink-0
