@@ -269,34 +269,27 @@ function buildFrontendResponse(
     );
 
   // ----------------------------------------------------------
-  // Determine winner
+  // ALWAYS determine the winner from the actual fit scores.
+  //
+  // We intentionally do NOT trust Gemini's "winner" field
+  // because Gemini can sometimes return a contradictory value
+  // such as "It's a tie" when one score is higher.
   // ----------------------------------------------------------
 
-  let winner =
-    rawComparison?.winner ||
-    "";
-
-  const validWinnerNames = [
-    first.name,
-    second.name,
-    university1,
-    university2,
-    "It's a tie",
-  ];
+  let winner;
 
   if (
-    !validWinnerNames.includes(
-      winner
-    )
+    first.fitScore >
+    second.fitScore
   ) {
-    winner =
-      first.fitScore >
-      second.fitScore
-        ? first.name
-        : second.fitScore >
-          first.fitScore
-        ? second.name
-        : "It's a tie";
+    winner = first.name;
+  } else if (
+    second.fitScore >
+    first.fitScore
+  ) {
+    winner = second.name;
+  } else {
+    winner = "It's a tie";
   }
 
   // ----------------------------------------------------------
@@ -719,14 +712,76 @@ RULES:
       }
 
       // ======================================================
+      // NORMALIZE BOTH UNIVERSITIES FIRST
+      // ======================================================
+
+      const normalizedFirst =
+        normalizeUniversity(
+          rawComparison.university1,
+          university1
+        );
+
+      const normalizedSecond =
+        normalizeUniversity(
+          rawComparison.university2,
+          university2
+        );
+
+      // ======================================================
+      // REJECT UNUSABLE SCORES
+      // ======================================================
+      //
+      // If both scores are zero, the AI almost certainly failed
+      // to return a usable comparison. Do not show a bogus
+      // 0/100 vs 0/100 result to the user.
+      // ======================================================
+
+      if (
+        normalizedFirst.fitScore === 0 &&
+        normalizedSecond.fitScore === 0
+      ) {
+        console.error(
+          `❌ Gemini returned unusable fit scores for ${university1} and ${university2}.`
+        );
+
+        console.error(
+          `❌ ${normalizedFirst.name}: ${normalizedFirst.fitScore}/100`
+        );
+
+        console.error(
+          `❌ ${normalizedSecond.name}: ${normalizedSecond.fitScore}/100`
+        );
+
+        return res.status(502).json({
+          success: false,
+
+          error:
+            "The AI returned unusable fit scores. Please try the comparison again.",
+        });
+      }
+
+      // ======================================================
       // BUILD FRONTEND RESPONSE
+      // ======================================================
+      //
+      // Pass the already-normalized objects into the builder.
+      // The builder independently calculates the winner from
+      // the actual fit scores.
       // ======================================================
 
       const result =
         buildFrontendResponse(
           university1,
           university2,
-          rawComparison
+          {
+            ...rawComparison,
+
+            university1:
+              normalizedFirst,
+
+            university2:
+              normalizedSecond,
+          }
         );
 
       // ======================================================
@@ -781,7 +836,10 @@ RULES:
       ).catch(
         (notificationError) => {
           console.error(
-            "❌ University comparison notification error:",
+            "❌ University comparison notification error:"
+          );
+
+          console.error(
             notificationError
           );
         }
@@ -794,6 +852,7 @@ RULES:
       return res
         .status(200)
         .json(result);
+
     } catch (error) {
       console.error(
         "===================================="

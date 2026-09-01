@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import jsPDF from "jspdf";
 import toast from "react-hot-toast";
 
 import { auth, db } from "../firebase";
@@ -709,6 +710,7 @@ export default function ActionPlan() {
   const [loading, setLoading] = useState(false);
   const [profileLoading, setProfileLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [exportingPDF, setExportingPDF] = useState(false);
 
   const [plan, setPlan] = useState(null);
 
@@ -913,6 +915,601 @@ export default function ActionPlan() {
       );
     } finally {
       setSaving(false);
+    }
+  }
+
+  // ============================================================
+  // EXPORT COMPLETE ACTION PLAN PDF
+  // ============================================================
+
+  async function downloadPDF() {
+    if (!plan) {
+      toast.error("Nothing to export.");
+      return;
+    }
+
+    if (exportingPDF) {
+      return;
+    }
+
+    try {
+      setExportingPDF(true);
+
+      const pdf = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: "a4",
+        compress: true,
+      });
+
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+
+      const margin = 15;
+      const contentWidth = pageWidth - margin * 2;
+      const bottomMargin = 18;
+
+      let cursorY = 18;
+
+      const normalizeValue = (value) => {
+        if (value === undefined || value === null) {
+          return "";
+        }
+
+        if (Array.isArray(value)) {
+          return value.join(", ");
+        }
+
+        if (typeof value === "object") {
+          return Object.entries(value)
+            .map(([key, item]) => `${key}: ${item}`)
+            .join(" | ");
+        }
+
+        return String(value);
+      };
+
+      const ensureSpace = (height = 8) => {
+        if (cursorY + height > pageHeight - bottomMargin) {
+          pdf.addPage();
+          cursorY = 18;
+        }
+      };
+
+      const drawPageNumbers = () => {
+        const totalPages = pdf.getNumberOfPages();
+
+        for (let page = 1; page <= totalPages; page += 1) {
+          pdf.setPage(page);
+
+          pdf.setFont("helvetica", "normal");
+          pdf.setFontSize(8);
+          pdf.setTextColor(120, 120, 120);
+
+          pdf.text(
+            `EduBridgeAI • Admission Action Plan • Page ${page} of ${totalPages}`,
+            pageWidth / 2,
+            pageHeight - 8,
+            { align: "center" }
+          );
+        }
+      };
+
+      const addTitle = (title) => {
+        ensureSpace(18);
+
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(21);
+        pdf.setTextColor(30, 64, 175);
+
+        pdf.text(title, margin, cursorY);
+        cursorY += 9;
+
+        pdf.setDrawColor(203, 213, 225);
+        pdf.line(
+          margin,
+          cursorY,
+          pageWidth - margin,
+          cursorY
+        );
+
+        cursorY += 8;
+      };
+
+      const addHeading = (heading) => {
+        ensureSpace(16);
+
+        cursorY += 2;
+
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(14);
+        pdf.setTextColor(30, 41, 59);
+
+        pdf.text(heading, margin, cursorY);
+
+        cursorY += 7;
+      };
+
+      const addParagraph = (
+        value,
+        {
+          fontSize = 10,
+          color = [71, 85, 105],
+          lineHeight = 5,
+          spacingAfter = 4,
+          bold = false,
+        } = {}
+      ) => {
+        const content = normalizeValue(value).trim();
+
+        if (!content) {
+          return;
+        }
+
+        pdf.setFont(
+          "helvetica",
+          bold ? "bold" : "normal"
+        );
+        pdf.setFontSize(fontSize);
+        pdf.setTextColor(
+          color[0],
+          color[1],
+          color[2]
+        );
+
+        const lines = pdf.splitTextToSize(
+          content,
+          contentWidth
+        );
+
+        lines.forEach((line) => {
+          ensureSpace(lineHeight);
+
+          pdf.text(
+            line,
+            margin,
+            cursorY
+          );
+
+          cursorY += lineHeight;
+        });
+
+        cursorY += spacingAfter;
+      };
+
+      const addBullets = (
+        items,
+        {
+          bullet = "•",
+          color = [71, 85, 105],
+        } = {}
+      ) => {
+        const list = Array.isArray(items)
+          ? items
+          : items
+          ? [items]
+          : [];
+
+        if (list.length === 0) {
+          addParagraph("No information available.", {
+            fontSize: 10,
+            color: [100, 116, 139],
+          });
+          return;
+        }
+
+        list.forEach((item) => {
+          const content = normalizeValue(item).trim();
+
+          if (!content) {
+            return;
+          }
+
+          const bulletWidth = 6;
+          const lineHeight = 5;
+          const lines = pdf.splitTextToSize(
+            content,
+            contentWidth - bulletWidth
+          );
+
+          lines.forEach((line, lineIndex) => {
+            ensureSpace(lineHeight);
+
+            pdf.setFont(
+              "helvetica",
+              lineIndex === 0 ? "bold" : "normal"
+            );
+            pdf.setFontSize(10);
+            pdf.setTextColor(
+              color[0],
+              color[1],
+              color[2]
+            );
+
+            if (lineIndex === 0) {
+              pdf.text(
+                bullet,
+                margin,
+                cursorY
+              );
+            }
+
+            pdf.text(
+              line,
+              margin + bulletWidth,
+              cursorY
+            );
+
+            cursorY += lineHeight;
+          });
+
+          cursorY += 2;
+        });
+
+        cursorY += 2;
+      };
+
+      const addProfileGrid = () => {
+        const data = [
+          [
+            "Current Class",
+            formData.currentClass || "—",
+          ],
+          [
+            "Academic Score",
+            formData.percentage || "—",
+          ],
+          [
+            "SAT Score",
+            formData.sat || "—",
+          ],
+          [
+            "Intended Major",
+            formData.major || "—",
+          ],
+        ];
+
+        const gap = 4;
+        const columns = 2;
+        const boxWidth =
+          (contentWidth - gap) / columns;
+        const boxHeight = 24;
+
+        ensureSpace(boxHeight * 2 + gap + 6);
+
+        data.forEach(([label, value], index) => {
+          const row = Math.floor(index / columns);
+          const column = index % columns;
+
+          const x =
+            margin +
+            column * (boxWidth + gap);
+
+          const y =
+            cursorY +
+            row * (boxHeight + gap);
+
+          pdf.setFillColor(
+            239,
+            246,
+            255
+          );
+
+          pdf.setDrawColor(
+            191,
+            219,
+            254
+          );
+
+          pdf.roundedRect(
+            x,
+            y,
+            boxWidth,
+            boxHeight,
+            2.5,
+            2.5,
+            "FD"
+          );
+
+          pdf.setFont("helvetica", "bold");
+          pdf.setFontSize(8);
+          pdf.setTextColor(
+            30,
+            64,
+            175
+          );
+
+          pdf.text(
+            label.toUpperCase(),
+            x + 4,
+            y + 7
+          );
+
+          pdf.setFont("helvetica", "bold");
+          pdf.setFontSize(10);
+          pdf.setTextColor(
+            30,
+            41,
+            59
+          );
+
+          const valueLines = pdf.splitTextToSize(
+            normalizeValue(value),
+            boxWidth - 8
+          );
+
+          pdf.text(
+            valueLines.slice(0, 2),
+            x + 4,
+            y + 15
+          );
+        });
+
+        cursorY +=
+          boxHeight * 2 +
+          gap +
+          8;
+      };
+
+      const addRoadmap = (roadmap) => {
+        if (!Array.isArray(roadmap) || roadmap.length === 0) {
+          addParagraph("No roadmap was returned.", {
+            fontSize: 10,
+            color: [100, 116, 139],
+          });
+          return;
+        }
+
+        roadmap.forEach((step, index) => {
+          const title =
+            step?.title ||
+            `Step ${index + 1}`;
+
+          const description =
+            step?.description ||
+            "No description provided.";
+
+          const titleLines =
+            pdf.splitTextToSize(
+              `${index + 1}. ${normalizeValue(title)}`,
+              contentWidth - 10
+            );
+
+          const descriptionLines =
+            pdf.splitTextToSize(
+              normalizeValue(description),
+              contentWidth - 10
+            );
+
+          const estimatedHeight =
+            10 +
+            titleLines.length * 5 +
+            4 +
+            Math.max(
+              descriptionLines.length * 5,
+              5
+            ) +
+            8;
+
+          if (
+            estimatedHeight >
+            pageHeight - bottomMargin - 18
+          ) {
+            addHeading(`Step ${index + 1}`);
+            addParagraph(title, {
+              fontSize: 11,
+              color: [30, 64, 175],
+              bold: true,
+              spacingAfter: 3,
+            });
+            addParagraph(description);
+            return;
+          }
+
+          ensureSpace(estimatedHeight);
+
+          const boxTop = cursorY;
+
+          pdf.setFillColor(
+            248,
+            250,
+            252
+          );
+
+          pdf.setDrawColor(
+            226,
+            232,
+            240
+          );
+
+          pdf.roundedRect(
+            margin,
+            boxTop,
+            contentWidth,
+            estimatedHeight,
+            3,
+            3,
+            "FD"
+          );
+
+          cursorY += 7;
+
+          pdf.setFont("helvetica", "bold");
+          pdf.setFontSize(11);
+          pdf.setTextColor(
+            30,
+            64,
+            175
+          );
+
+          titleLines.forEach((line) => {
+            pdf.text(
+              line,
+              margin + 5,
+              cursorY
+            );
+            cursorY += 5;
+          });
+
+          cursorY += 2;
+
+          pdf.setFont("helvetica", "normal");
+          pdf.setFontSize(10);
+          pdf.setTextColor(
+            71,
+            85,
+            105
+          );
+
+          descriptionLines.forEach((line) => {
+            pdf.text(
+              line,
+              margin + 5,
+              cursorY
+            );
+            cursorY += 5;
+          });
+
+          cursorY =
+            boxTop +
+            estimatedHeight +
+            5;
+        });
+      };
+
+      addTitle(
+        "EduBridgeAI Admission Action Plan"
+      );
+
+      addParagraph(
+        `Generated on ${new Date().toLocaleString()}`,
+        {
+          fontSize: 9,
+          color: [100, 116, 139],
+          spacingAfter: 2,
+        }
+      );
+
+      addParagraph(
+        "A personalized admissions roadmap generated from the information provided to EduBridgeAI.",
+        {
+          fontSize: 10,
+          color: [71, 85, 105],
+          spacingAfter: 6,
+        }
+      );
+
+      addHeading(
+        "Student & Target Profile"
+      );
+
+      addProfileGrid();
+
+      addParagraph(
+        `Dream University: ${
+          formData.dreamUniversity || "Not set"
+        }`,
+        {
+          fontSize: 11,
+          color: [30, 41, 59],
+          bold: true,
+          spacingAfter: 3,
+        }
+      );
+
+      addParagraph(
+        `Intended Major: ${
+          formData.major || "Not set"
+        }`,
+        {
+          fontSize: 10,
+          color: [71, 85, 105],
+          spacingAfter: 5,
+        }
+      );
+
+      addHeading(
+        "Your Strengths"
+      );
+
+      addBullets(
+        plan.strengths,
+        {
+          bullet: "✓",
+          color: [22, 101, 52],
+        }
+      );
+
+      addHeading(
+        "Priority Improvements"
+      );
+
+      addBullets(
+        plan.improvements,
+        {
+          bullet: "!",
+          color: [153, 27, 27],
+        }
+      );
+
+      addHeading(
+        "Personalized Roadmap"
+      );
+
+      addRoadmap(
+        plan.roadmap
+      );
+
+      addHeading(
+        "Final Advice"
+      );
+
+      addParagraph(
+        plan.finalAdvice ||
+          "Continue building meaningful achievements and strengthening your application strategically.",
+        {
+          fontSize: 10.5,
+          color: [71, 85, 105],
+          lineHeight: 5.5,
+          spacingAfter: 6,
+        }
+      );
+
+      addHeading(
+        "Important Note"
+      );
+
+      addParagraph(
+        "This roadmap is an AI-generated strategic recommendation based on the information you provided. It is designed to help prioritize preparation and does not guarantee admission to any university.",
+        {
+          fontSize: 9,
+          color: [100, 116, 139],
+          lineHeight: 4.8,
+          spacingAfter: 3,
+        }
+      );
+
+      drawPageNumbers();
+
+      pdf.save(
+        "EduBridgeAI-Admission-Action-Plan-Complete.pdf"
+      );
+
+      toast.success(
+        "Complete action plan PDF exported successfully!"
+      );
+    } catch (error) {
+      console.error(
+        "Action plan PDF export error:",
+        error
+      );
+
+      toast.error(
+        error?.message ||
+          "Unable to export the complete action plan PDF."
+      );
+    } finally {
+      setExportingPDF(false);
     }
   }
 
@@ -1316,6 +1913,29 @@ export default function ActionPlan() {
                       {saving
                         ? "Saving..."
                         : "💾 Save Plan"}
+                    </button>
+
+                    <button
+                      onClick={downloadPDF}
+                      disabled={exportingPDF}
+                      className="
+                        rounded-xl
+                        bg-blue-600
+                        px-5
+                        py-3
+                        text-sm
+                        font-bold
+                        text-white
+                        shadow-lg
+                        transition
+                        hover:bg-blue-700
+                        disabled:cursor-not-allowed
+                        disabled:opacity-60
+                      "
+                    >
+                      {exportingPDF
+                        ? "Exporting..."
+                        : "📄 Export PDF"}
                     </button>
 
                     <button

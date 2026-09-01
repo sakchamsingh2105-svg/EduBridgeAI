@@ -11,7 +11,8 @@ import {
   serverTimestamp,
 } from "firebase/firestore";
 
-import { exportPDF } from "../utils/exportPDF";
+import html2canvas from "html2canvas-pro";
+import jsPDF from "jspdf";
 import API_BASE_URL from "../config";
 
 import Sidebar from "../components/sidebar/Sidebar";
@@ -706,23 +707,128 @@ if (auth.currentUser?.uid) {
   // ==========================================================
 
   async function downloadPDF() {
+    const reportElement = document.getElementById("resume-report");
+
+    if (!reportElement) {
+      toast.error("Resume report is not ready to export.");
+      return;
+    }
+
     try {
-      await exportPDF(
-        "resume-report",
-        "Resume-Analysis"
+      toast.loading("Preparing your complete PDF...", {
+        id: "resume-pdf-export",
+      });
+
+      // Make sure the entire report is rendered from the top rather than
+      // only the currently visible viewport. html2canvas supports explicit
+      // width/height/window/scroll configuration for this purpose.
+      const canvas = await html2canvas(reportElement, {
+        scale: Math.min(2, window.devicePixelRatio || 1.5),
+        useCORS: true,
+        allowTaint: false,
+        backgroundColor: "#ffffff",
+        logging: false,
+        width: reportElement.scrollWidth,
+        height: reportElement.scrollHeight,
+        windowWidth: reportElement.scrollWidth,
+        windowHeight: reportElement.scrollHeight,
+        scrollX: 0,
+        scrollY: 0,
+        x: 0,
+        y: 0,
+      });
+
+      const imageData = canvas.toDataURL("image/jpeg", 0.95);
+
+      const pdf = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: "a4",
+        compress: true,
+      });
+
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+
+      const margin = 8;
+      const printableWidth = pageWidth - margin * 2;
+      const printableHeight = pageHeight - margin * 2;
+
+      // Convert the full canvas into A4-sized vertical slices.
+      // This prevents long reports from being cut off after the first page.
+      const sourcePageHeight = Math.floor(
+        (canvas.width * printableHeight) / printableWidth
       );
+
+      let sourceY = 0;
+      let pageNumber = 0;
+
+      while (sourceY < canvas.height) {
+        const sliceHeight = Math.min(
+          sourcePageHeight,
+          canvas.height - sourceY
+        );
+
+        const pageCanvas = document.createElement("canvas");
+        pageCanvas.width = canvas.width;
+        pageCanvas.height = sliceHeight;
+
+        const context = pageCanvas.getContext("2d");
+
+        if (!context) {
+          throw new Error("Unable to prepare PDF page canvas.");
+        }
+
+        context.fillStyle = "#ffffff";
+        context.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+
+        context.drawImage(
+          canvas,
+          0,
+          sourceY,
+          canvas.width,
+          sliceHeight,
+          0,
+          0,
+          canvas.width,
+          sliceHeight
+        );
+
+        const pageImage = pageCanvas.toDataURL("image/jpeg", 0.95);
+        const renderedHeight =
+          (sliceHeight * printableWidth) / canvas.width;
+
+        if (pageNumber > 0) {
+          pdf.addPage();
+        }
+
+        pdf.addImage(
+          pageImage,
+          "JPEG",
+          margin,
+          margin,
+          printableWidth,
+          renderedHeight,
+          undefined,
+          "FAST"
+        );
+
+        sourceY += sliceHeight;
+        pageNumber += 1;
+      }
+
+      pdf.save("Resume-Analysis.pdf");
 
       toast.success(
-        "Resume report exported successfully!"
+        "Complete resume report exported successfully!",
+        { id: "resume-pdf-export" }
       );
     } catch (error) {
-      console.error(
-        "PDF export error:",
-        error
-      );
+      console.error("PDF export error:", error);
 
       toast.error(
-        "Unable to export PDF."
+        "Unable to export the complete PDF.",
+        { id: "resume-pdf-export" }
       );
     }
   }

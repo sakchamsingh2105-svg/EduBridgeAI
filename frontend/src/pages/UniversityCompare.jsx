@@ -8,7 +8,7 @@ import { getProfile } from "../services/profileService";
 import { saveUniversityComparison } from "../services/universityComparisonService";
 
 import API_BASE_URL from "../config";
-import { exportPDF } from "../utils/exportPDF";
+import jsPDF from "jspdf";
 function UniversityComparisonLoader() {
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/70 px-6 backdrop-blur-md">
@@ -389,6 +389,9 @@ export default function UniversityCompare() {
 
   const [hasCompared, setHasCompared] = useState(false);
 
+  // Prevent duplicate requests from rapid clicks or repeated UI events.
+  const comparisonRequestInFlight = useRef(false);
+
   const leftUniversity = useMemo(
     () => getUniversity(left),
     [left]
@@ -448,6 +451,11 @@ export default function UniversityCompare() {
   }
 
   async function compareUniversities() {
+    // Prevent duplicate Gemini/API requests.
+    if (comparisonRequestInFlight.current) {
+      return;
+    }
+
     if (left === right) {
       toast.error(
         "Please select two different universities."
@@ -455,6 +463,8 @@ export default function UniversityCompare() {
 
       return;
     }
+
+    comparisonRequestInFlight.current = true;
 
     try {
       setLoadingComparison(true);
@@ -469,23 +479,25 @@ export default function UniversityCompare() {
           profile: profile || {},
         },
         {
-          timeout: 60000,
+          // Gemini can occasionally take longer than one minute.
+          timeout: 90000,
         }
       );
+
       console.log(
-  "🔥 UNIVERSITY COMPARISON BACKEND RESPONSE:",
-  response.data
-);
+        "🔥 UNIVERSITY COMPARISON BACKEND RESPONSE:",
+        response.data
+      );
 
-console.log(
-  "🔥 response.data.comparison:",
-  response.data?.comparison
-);
+      console.log(
+        "🔥 response.data.comparison:",
+        response.data?.comparison
+      );
 
-console.log(
-  "🔥 response.data.fitScore:",
-  response.data?.fitScore
-);
+      console.log(
+        "🔥 response.data.fitScore:",
+        response.data?.fitScore
+      );
 
       if (!response.data) {
         throw new Error(
@@ -553,6 +565,7 @@ console.log(
 
       toast.error(message);
     } finally {
+      comparisonRequestInFlight.current = false;
       setLoadingComparison(false);
     }
   }
@@ -612,25 +625,1005 @@ ${comparison.bestFor?.[right] || "Not available"}
     }
 
     try {
-      await exportPDF(
-        "university-report",
-        `EduBridgeAI-${left}-vs-${right}`
+      const pdf = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: "a4",
+        compress: true,
+      });
+
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+
+      const margin = 15;
+      const contentWidth = pageWidth - margin * 2;
+      const bottomMargin = 18;
+
+      let cursorY = 18;
+
+      const safeText = (value, fallback = "Not available") => {
+        if (value === undefined || value === null) {
+          return fallback;
+        }
+
+        const textValue = String(value).trim();
+
+        return textValue || fallback;
+      };
+
+      const addPage = () => {
+        pdf.addPage();
+        cursorY = 18;
+      };
+
+      const ensureSpace = (height = 8) => {
+        if (
+          cursorY + height >
+          pageHeight - bottomMargin
+        ) {
+          addPage();
+          return true;
+        }
+
+        return false;
+      };
+
+      const writeWrapped = (
+        value,
+        {
+          fontSize = 10,
+          fontStyle = "normal",
+          color = [55, 65, 81],
+          lineHeight = 5,
+          spacingAfter = 4,
+          indent = 0,
+        } = {}
+      ) => {
+        const textValue = safeText(value, "");
+
+        if (!textValue) {
+          return;
+        }
+
+        const lines = pdf.splitTextToSize(
+          textValue,
+          contentWidth - indent
+        );
+
+        pdf.setFont("helvetica", fontStyle);
+        pdf.setFontSize(fontSize);
+        pdf.setTextColor(
+          color[0],
+          color[1],
+          color[2]
+        );
+
+        for (const line of lines) {
+          if (
+            cursorY + lineHeight >
+            pageHeight - bottomMargin
+          ) {
+            addPage();
+
+            pdf.setFont("helvetica", fontStyle);
+            pdf.setFontSize(fontSize);
+            pdf.setTextColor(
+              color[0],
+              color[1],
+              color[2]
+            );
+          }
+
+          pdf.text(
+            line,
+            margin + indent,
+            cursorY
+          );
+
+          cursorY += lineHeight;
+        }
+
+        cursorY += spacingAfter;
+      };
+
+      const writeHeading = (value) => {
+        ensureSpace(16);
+
+        cursorY += 2;
+
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(15);
+        pdf.setTextColor(30, 41, 59);
+
+        pdf.text(
+          safeText(value, ""),
+          margin,
+          cursorY
+        );
+
+        cursorY += 7;
+      };
+
+      const writeBulletList = (items) => {
+        const list =
+          Array.isArray(items)
+            ? items
+            : [];
+
+        if (list.length === 0) {
+          writeWrapped(
+            "No information available.",
+            {
+              fontSize: 10,
+              color: [100, 116, 139],
+            }
+          );
+
+          return;
+        }
+
+        list.forEach((item) => {
+          const value = safeText(item, "");
+
+          if (!value) {
+            return;
+          }
+
+          const bulletWidth = 6;
+          const lines = pdf.splitTextToSize(
+            value,
+            contentWidth - bulletWidth
+          );
+
+          pdf.setFont("helvetica", "normal");
+          pdf.setFontSize(10);
+          pdf.setTextColor(
+            55,
+            65,
+            81
+          );
+
+          lines.forEach((line, lineIndex) => {
+            if (
+              cursorY + 5 >
+              pageHeight - bottomMargin
+            ) {
+              addPage();
+
+              pdf.setFont("helvetica", "normal");
+              pdf.setFontSize(10);
+              pdf.setTextColor(
+                55,
+                65,
+                81
+              );
+            }
+
+            if (lineIndex === 0) {
+              pdf.setFont(
+                "helvetica",
+                "bold"
+              );
+
+              pdf.text(
+                "•",
+                margin,
+                cursorY
+              );
+
+              pdf.setFont(
+                "helvetica",
+                "normal"
+              );
+            }
+
+            pdf.text(
+              line,
+              margin + bulletWidth,
+              cursorY
+            );
+
+            cursorY += 5;
+          });
+
+          cursorY += 2;
+        });
+      };
+
+      const writeInfoBox = (label, value) => {
+        const boxHeight = 23;
+
+        ensureSpace(boxHeight + 4);
+
+        pdf.setFillColor(
+          248,
+          250,
+          252
+        );
+
+        pdf.setDrawColor(
+          226,
+          232,
+          240
+        );
+
+        pdf.roundedRect(
+          margin,
+          cursorY,
+          contentWidth,
+          boxHeight,
+          3,
+          3,
+          "FD"
+        );
+
+        pdf.setFont(
+          "helvetica",
+          "bold"
+        );
+
+        pdf.setFontSize(8);
+        pdf.setTextColor(
+          100,
+          116,
+          139
+        );
+
+        pdf.text(
+          label.toUpperCase(),
+          margin + 5,
+          cursorY + 7
+        );
+
+        pdf.setFont(
+          "helvetica",
+          "normal"
+        );
+
+        pdf.setFontSize(10);
+        pdf.setTextColor(
+          30,
+          41,
+          59
+        );
+
+        const valueLines =
+          pdf.splitTextToSize(
+            safeText(value),
+            contentWidth - 10
+          );
+
+        pdf.text(
+          valueLines.slice(0, 2),
+          margin + 5,
+          cursorY + 14
+        );
+
+        cursorY += boxHeight + 6;
+      };
+
+      const addPageNumbers = () => {
+        const totalPages =
+          pdf.getNumberOfPages();
+
+        for (
+          let page = 1;
+          page <= totalPages;
+          page += 1
+        ) {
+          pdf.setPage(page);
+
+          pdf.setFont(
+            "helvetica",
+            "normal"
+          );
+
+          pdf.setFontSize(8);
+          pdf.setTextColor(
+            120,
+            120,
+            120
+          );
+
+          pdf.text(
+            `EduBridgeAI • University Comparison • Page ${page} of ${totalPages}`,
+            pageWidth / 2,
+            pageHeight - 8,
+            {
+              align: "center",
+            }
+          );
+        }
+      };
+
+      // ----------------------------------------------------------
+      // TITLE
+      // ----------------------------------------------------------
+
+      pdf.setFont(
+        "helvetica",
+        "bold"
+      );
+
+      pdf.setFontSize(22);
+      pdf.setTextColor(
+        30,
+        64,
+        175
+      );
+
+      pdf.text(
+        "EduBridgeAI University Comparison",
+        margin,
+        cursorY
+      );
+
+      cursorY += 9;
+
+      pdf.setDrawColor(
+        203,
+        213,
+        225
+      );
+
+      pdf.line(
+        margin,
+        cursorY,
+        pageWidth - margin,
+        cursorY
+      );
+
+      cursorY += 8;
+
+      writeWrapped(
+        `${left} vs ${right}`,
+        {
+          fontSize: 14,
+          fontStyle: "bold",
+          color: [30, 41, 59],
+          spacingAfter: 3,
+        }
+      );
+
+      writeWrapped(
+        `Generated on ${new Date().toLocaleString()}`,
+        {
+          fontSize: 8.5,
+          color: [100, 116, 139],
+          spacingAfter: 7,
+        }
+      );
+
+      writeWrapped(
+        "Personalized university comparison based on the student profile and the factors analyzed by EduBridgeAI.",
+        {
+          fontSize: 10,
+          color: [71, 85, 105],
+          lineHeight: 5,
+          spacingAfter: 7,
+        }
+      );
+
+      // ----------------------------------------------------------
+      // PROFILE / TARGET
+      // ----------------------------------------------------------
+
+      writeHeading(
+        "University & Profile Overview"
+      );
+
+      writeInfoBox(
+        "University 1",
+        `${left} — ${safeText(
+          leftUniversity?.location
+        )}`
+      );
+
+      writeInfoBox(
+        "University 2",
+        `${right} — ${safeText(
+          rightUniversity?.location
+        )}`
+      );
+
+      writeInfoBox(
+        "Student Profile",
+        profile
+          ? "Personalized comparison"
+          : "General comparison"
+      );
+
+      // ----------------------------------------------------------
+      // FIT SCORES
+      // ----------------------------------------------------------
+
+      writeHeading(
+        "Personalized Fit Scores"
+      );
+
+      ensureSpace(45);
+
+      const gap = 6;
+      const boxWidth =
+        (contentWidth - gap) / 2;
+      const boxHeight = 34;
+
+      [
+        [left, leftScore, [37, 99, 235]],
+        [right, rightScore, [124, 58, 237]],
+      ].forEach(
+        ([name, score, rgb], index) => {
+          const x =
+            margin +
+            index *
+              (boxWidth + gap);
+
+          pdf.setFillColor(
+            248,
+            250,
+            252
+          );
+
+          pdf.setDrawColor(
+            226,
+            232,
+            240
+          );
+
+          pdf.roundedRect(
+            x,
+            cursorY,
+            boxWidth,
+            boxHeight,
+            3,
+            3,
+            "FD"
+          );
+
+          pdf.setFont(
+            "helvetica",
+            "bold"
+          );
+
+          pdf.setFontSize(9);
+          pdf.setTextColor(
+            71,
+            85,
+            105
+          );
+
+          pdf.text(
+            name,
+            x + 5,
+            cursorY + 8
+          );
+
+          pdf.setFont(
+            "helvetica",
+            "bold"
+          );
+
+          pdf.setFontSize(18);
+          pdf.setTextColor(
+            rgb[0],
+            rgb[1],
+            rgb[2]
+          );
+
+          pdf.text(
+            `${score}/100`,
+            x + 5,
+            cursorY + 20
+          );
+
+          pdf.setFont(
+            "helvetica",
+            "normal"
+          );
+
+          pdf.setFontSize(8);
+          pdf.setTextColor(
+            100,
+            116,
+            139
+          );
+
+          pdf.text(
+            scoreLabel(score),
+            x + 5,
+            cursorY + 28
+          );
+        }
+      );
+
+      cursorY +=
+        boxHeight + 8;
+
+      // ----------------------------------------------------------
+      // WINNER / DECISION
+      // ----------------------------------------------------------
+
+      writeHeading(
+        "AI Decision"
+      );
+
+      writeInfoBox(
+        "Recommended Choice",
+        winner
+      );
+
+      writeWrapped(
+        winner === "It's a tie"
+          ? "Both universities appear similarly aligned with the factors considered in this comparison."
+          : `${winner} currently has the stronger personalized fit score based on the profile and criteria analyzed by EduBridgeAI.`,
+        {
+          fontSize: 10,
+          color: [71, 85, 105],
+          lineHeight: 5.2,
+          spacingAfter: 5,
+        }
+      );
+
+      // ----------------------------------------------------------
+      // SIDE-BY-SIDE COMPARISON
+      // ----------------------------------------------------------
+
+      writeHeading(
+        "Side-by-Side Analysis"
+      );
+
+      COMPARISON_FIELDS.forEach(
+        (field) => {
+          const leftValue =
+            comparison?.comparison?.[
+              field.key
+            ]?.[left] ||
+            "Not available";
+
+          const rightValue =
+            comparison?.comparison?.[
+              field.key
+            ]?.[right] ||
+            "Not available";
+
+          ensureSpace(30);
+
+          pdf.setFillColor(
+            248,
+            250,
+            252
+          );
+
+          pdf.setDrawColor(
+            226,
+            232,
+            240
+          );
+
+          const fieldTitle =
+            safeText(
+              field.label
+            );
+
+          const leftLines =
+            pdf.splitTextToSize(
+              safeText(leftValue),
+              boxWidth - 10
+            );
+
+          const rightLines =
+            pdf.splitTextToSize(
+              safeText(rightValue),
+              boxWidth - 10
+            );
+
+          const titleLines =
+            pdf.splitTextToSize(
+              safeText(fieldTitle),
+              contentWidth - 10
+            );
+
+          const rowsHeight =
+            7 +
+            titleLines.length * 4.5 +
+            Math.max(
+              leftLines.length,
+              rightLines.length
+            ) *
+              4.8 +
+            8;
+
+          if (
+            cursorY + rowsHeight >
+            pageHeight - bottomMargin
+          ) {
+            addPage();
+          }
+
+          pdf.roundedRect(
+            margin,
+            cursorY,
+            contentWidth,
+            rowsHeight,
+            3,
+            3,
+            "FD"
+          );
+
+          pdf.setFont(
+            "helvetica",
+            "bold"
+          );
+
+          pdf.setFontSize(10);
+          pdf.setTextColor(
+            30,
+            41,
+            59
+          );
+
+          pdf.text(
+            titleLines,
+            margin + 5,
+            cursorY + 7
+          );
+
+          const valuesStartY =
+            cursorY +
+            7 +
+            titleLines.length *
+              4.5 +
+            2;
+
+          pdf.setFont(
+            "helvetica",
+            "bold"
+          );
+
+          pdf.setFontSize(7.5);
+          pdf.setTextColor(
+            37,
+            99,
+            235
+          );
+
+          pdf.text(
+            left,
+            margin + 5,
+            valuesStartY
+          );
+
+          pdf.setFont(
+            "helvetica",
+            "bold"
+          );
+
+          pdf.setFontSize(7.5);
+          pdf.setTextColor(
+            124,
+            58,
+            237
+          );
+
+          pdf.text(
+            right,
+            margin +
+              boxWidth +
+              gap +
+              5,
+            valuesStartY
+          );
+
+          pdf.setFont(
+            "helvetica",
+            "normal"
+          );
+
+          pdf.setFontSize(8.5);
+          pdf.setTextColor(
+            71,
+            85,
+            105
+          );
+
+          leftLines.forEach(
+            (line, index) => {
+              pdf.text(
+                line,
+                margin + 5,
+                valuesStartY +
+                  5 +
+                  index * 4.8
+              );
+            }
+          );
+
+          rightLines.forEach(
+            (line, index) => {
+              pdf.text(
+                line,
+                margin +
+                  boxWidth +
+                  gap +
+                  5,
+                valuesStartY +
+                  5 +
+                  index * 4.8
+              );
+            }
+          );
+
+          cursorY +=
+            rowsHeight + 5;
+        }
+      );
+
+      // ----------------------------------------------------------
+      // ADVANTAGES
+      // ----------------------------------------------------------
+
+      writeHeading(
+        "Advantages"
+      );
+
+      writeWrapped(
+        left,
+        {
+          fontSize: 11,
+          fontStyle: "bold",
+          color: [37, 99, 235],
+          spacingAfter: 2,
+        }
+      );
+
+      writeBulletList(
+        comparison.pros?.[left]
+      );
+
+      writeWrapped(
+        right,
+        {
+          fontSize: 11,
+          fontStyle: "bold",
+          color: [124, 58, 237],
+          spacingAfter: 2,
+        }
+      );
+
+      writeBulletList(
+        comparison.pros?.[right]
+      );
+
+      // ----------------------------------------------------------
+      // TRADE-OFFS
+      // ----------------------------------------------------------
+
+      writeHeading(
+        "Trade-offs"
+      );
+
+      writeWrapped(
+        left,
+        {
+          fontSize: 11,
+          fontStyle: "bold",
+          color: [37, 99, 235],
+          spacingAfter: 2,
+        }
+      );
+
+      writeBulletList(
+        comparison.cons?.[left]
+      );
+
+      writeWrapped(
+        right,
+        {
+          fontSize: 11,
+          fontStyle: "bold",
+          color: [124, 58, 237],
+          spacingAfter: 2,
+        }
+      );
+
+      writeBulletList(
+        comparison.cons?.[right]
+      );
+
+      // ----------------------------------------------------------
+      // BEST FOR
+      // ----------------------------------------------------------
+
+      writeHeading(
+        "Who Is Each University Best For?"
+      );
+
+      writeWrapped(
+        left,
+        {
+          fontSize: 11,
+          fontStyle: "bold",
+          color: [37, 99, 235],
+          spacingAfter: 2,
+        }
+      );
+
+      writeWrapped(
+        comparison.bestFor?.[left],
+        {
+          fontSize: 10,
+          color: [71, 85, 105],
+          lineHeight: 5.2,
+        }
+      );
+
+      writeWrapped(
+        right,
+        {
+          fontSize: 11,
+          fontStyle: "bold",
+          color: [124, 58, 237],
+          spacingAfter: 2,
+        }
+      );
+
+      writeWrapped(
+        comparison.bestFor?.[right],
+        {
+          fontSize: 10,
+          color: [71, 85, 105],
+          lineHeight: 5.2,
+        }
+      );
+
+      // ----------------------------------------------------------
+      // PERSONALIZED RECOMMENDATION
+      // ----------------------------------------------------------
+
+      writeHeading(
+        "Personalized AI Recommendation"
+      );
+
+      writeWrapped(
+        comparison.recommendation,
+        {
+          fontSize: 10.5,
+          color: [55, 65, 81],
+          lineHeight: 5.4,
+          spacingAfter: 6,
+        }
+      );
+
+      // ----------------------------------------------------------
+      // DECISION SUMMARY
+      // ----------------------------------------------------------
+
+      writeHeading(
+        "Decision Summary"
+      );
+
+      writeInfoBox(
+        "Higher Fit",
+        winner
+      );
+
+      writeInfoBox(
+        "Score Gap",
+        `${Math.abs(
+          leftScore - rightScore
+        )} points`
+      );
+
+      writeInfoBox(
+        "Profile Analysis",
+        profile
+          ? "Personalized"
+          : "General"
+      );
+
+      writeInfoBox(
+        "Decision Confidence",
+        Math.abs(
+          leftScore - rightScore
+        ) >= 15
+          ? "Clear"
+          : Math.abs(
+                leftScore - rightScore
+              ) >= 7
+          ? "Moderate"
+          : "Close"
+      );
+
+      // ----------------------------------------------------------
+      // NEXT STEPS
+      // ----------------------------------------------------------
+
+      writeHeading(
+        "Recommended Next Steps"
+      );
+
+      [
+        "Verify tuition, financial aid and scholarship information on each university's official website.",
+        "Compare the undergraduate Computer Science curriculum and research opportunities.",
+        "Review internship, recruiting and career opportunities for your intended field.",
+        "Add both universities to your application strategy rather than treating the AI recommendation as a guaranteed admission prediction.",
+        "Revisit this comparison as your grades, test scores and goals change.",
+      ].forEach(
+        (step) => {
+          writeBulletList([step]);
+        }
+      );
+
+      // ----------------------------------------------------------
+      // PRINCIPLE
+      // ----------------------------------------------------------
+
+      writeHeading(
+        "EduBridgeAI Principle"
+      );
+
+      writeWrapped(
+        "A university with a higher global ranking isn't automatically the better choice for you. Academic interests, affordability, research access, campus environment and career goals can dramatically change the decision.",
+        {
+          fontSize: 10,
+          color: [71, 85, 105],
+          lineHeight: 5.2,
+          spacingAfter: 4,
+        }
+      );
+
+      writeWrapped(
+        "Optimize for your personal fit—not someone else's definition of prestige.",
+        {
+          fontSize: 10,
+          fontStyle: "bold",
+          color: [30, 64, 175],
+          lineHeight: 5.2,
+          spacingAfter: 6,
+        }
+      );
+
+      // ----------------------------------------------------------
+      // DISCLAIMER
+      // ----------------------------------------------------------
+
+      writeHeading(
+        "Important Information"
+      );
+
+      writeWrapped(
+        "AI-generated comparisons are decision-support tools, not admissions guarantees. University statistics, tuition, admission policies, financial aid and program offerings can change. Verify important information through official university sources before making application or enrollment decisions.",
+        {
+          fontSize: 9,
+          color: [100, 116, 139],
+          lineHeight: 4.8,
+          spacingAfter: 4,
+        }
+      );
+
+      addPageNumbers();
+
+      pdf.save(
+        `EduBridgeAI-${left}-vs-${right}-Complete-Comparison.pdf`
       );
 
       toast.success(
-        "University report exported successfully."
+        "Complete university comparison PDF exported successfully."
       );
     } catch (err) {
-      console.error(err);
+      console.error(
+        "University comparison PDF export error:",
+        err
+      );
 
       toast.error(
-        err.message ||
-          "Unable to export the PDF."
+        err?.message ||
+          "Unable to export the complete PDF."
       );
     }
   }
 
-  function resetComparison() {
+    function resetComparison() {
     setComparison(null);
     setError("");
     setHasCompared(false);

@@ -517,6 +517,9 @@ export default function AdmissionPredictor() {
 
             applications:
               predictionData.applications || [],
+
+            uid:
+              auth.currentUser?.uid || null,
           }),
         }
       );
@@ -599,7 +602,7 @@ export default function AdmissionPredictor() {
             finalVerdict:
               normalizedPrediction.finalVerdict,
 
-            predictionVersion: "4.0",
+            predictionVersion: "5.0",
 
             createdAt:
               serverTimestamp(),
@@ -733,11 +736,13 @@ export default function AdmissionPredictor() {
   }, [latestResume]);
 
   const essayScore = useMemo(() => {
-    return clamp(
-      Number(
-        latestEssay?.overallScore || 0
-      )
+    const raw = Number(
+      latestEssay?.overallScore || 0
     );
+
+    return raw <= 10
+      ? clamp(raw * 10)
+      : clamp(raw);
   }, [latestEssay]);
 
   const overallScore = useMemo(() => {
@@ -853,20 +858,14 @@ export default function AdmissionPredictor() {
             university.key
           ];
 
-        const score = clamp(
+        const hasAIScore =
           raw !== undefined &&
-            raw !== null
-            ? Number(raw)
-            : Math.round(
-                overallScore *
-                  (university.key === "MIT" ||
-                  university.key === "Harvard" ||
-                  university.key === "Stanford" ||
-                  university.key === "Princeton"
-                    ? 0.65
-                    : 0.85)
-              )
-        );
+          raw !== null &&
+          raw !== "";
+
+        const score = hasAIScore
+          ? clamp(Number(raw))
+          : 0;
 
         return {
           ...university,
